@@ -1,0 +1,705 @@
+{
+  "agent": "Claude (Opus 5.5)",
+  "generated_summary": "Build a static Vite SPA (React + Konsta UI, or shadcn/Vaul) with vite-plugin-pwa and Dexie/IndexedDB, deploy it as Cloudflare Workers Static Assets, and keep meal logs entirely on-device. Add one tiny Worker in the same deploy (VAPID keys as secrets, a Cron Trigger, push subscription plus window times in KV or a SQLite-backed Durable Object) for real Android Web Push, and do nothing more server-side. The first working reminder can ship in about a day, and the data schema stays trend-ready and voice-ready from the start.",
+  "android_web_push_reality_check": "On Android Chrome, a closed or backgrounded PWA cannot run setTimeout or setInterval reliably, Periodic Background Sync is limited by site engagement and only gives a best-effort cadence of hours, and the Notification Triggers API (showTrigger) was an origin trial that never shipped and has since been removed. That leaves one dependable path: the page subscribes through PushManager using a VAPID public key, a small Cloudflare Worker stores that subscription plus the window times, and a Cron Trigger (for example every 5 minutes) or a Durable Object alarm (for exact snooze times) sends a VAPID-signed, aes128gcm-encrypted push to the FCM endpoint, which wakes the service worker to call showNotification. The Worker must sign and encrypt with Web Crypto, using a Workers-compatible library or about 150 lines of code, because the Node web-push package's crypto dependencies are a poor fit on Workers. Meal logs never leave the phone; the service worker can write Ate/Snooze actions taken from the notification straight into IndexedDB.",
+  "options": [
+    {
+      "canonical_id": "vite-react-konsta-pwa",
+      "name": "Vite + React + Konsta UI (Material) + vite-plugin-pwa",
+      "category": "Mobile UI Kit",
+      "base_reference": {
+        "starter_name": "Konsta UI (Tailwind mobile components) + vite-plugin-pwa React template",
+        "url_or_cmd": "https://github.com/konstaui/konsta + npm create @vite-pwa/pwa@latest (template: react-ts)",
+        "what_you_reuse": "Material You sheets, list items, segmented chips, toolbars and an SW/manifest scaffold come ready-made."
+      },
+      "summary_one_liner": "Native-feeling Android Material UI on plain Tailwind React; best mix of polish and velocity.",
+      "bundle_size_est_kb": 75,
+      "setup_time_hours": 1.5,
+      "scores": {
+        "ui_quality": 9,
+        "performance_speed": 8,
+        "starter_reuse": 8,
+        "cloudflare_fit": 9,
+        "pwa_push_readiness": 8,
+        "mvp_velocity": 9,
+        "future_extensibility": 8
+      },
+      "pros": [
+        "Material Design 3 look out of the box",
+        "Built-in sheets, dialogs, toasts and chips",
+        "Plain Tailwind keeps customization trivial",
+        "Static build deploys to Workers Assets"
+      ],
+      "cons": [
+        "Smaller community than shadcn or Ionic",
+        "No router or navigation stack included",
+        "Sheet gestures are less physical than Vaul"
+      ],
+      "interaction_deltas": {
+        "native_bottom_sheets_gestures": {
+          "deltas": { "ui_quality": 1, "mvp_velocity": 0 },
+          "reason": "Sheet component built-in; swipe physics need a small addition"
+        },
+        "notification_inline_actions": {
+          "deltas": { "pwa_push_readiness": 1, "cloudflare_fit": 0 },
+          "reason": "injectManifest SW handles action clicks independent of UI kit"
+        },
+        "zero_latency_offline_pwa": {
+          "deltas": { "performance_speed": 1, "starter_reuse": 1 },
+          "reason": "Workbox precache from vite-plugin-pwa makes shell instant offline"
+        },
+        "zero_backend_infra_only": {
+          "deltas": { "cloudflare_fit": 1, "pwa_push_readiness": -3, "mvp_velocity": 2 },
+          "reason": "Without worker, nudges only fire while app open"
+        },
+        "voice_ai_ready_shell": {
+          "deltas": { "future_extensibility": 1, "ui_quality": 0 },
+          "reason": "Mic button slots beside input; React AI SDKs abundant"
+        },
+        "rich_local_trend_charts": {
+          "deltas": { "future_extensibility": 1, "performance_speed": -1 },
+          "reason": "Recharts or uPlot lazy-loaded adds weight to history route"
+        }
+      }
+    },
+    {
+      "canonical_id": "vite-react-shadcn-pwa",
+      "name": "Vite + React + Tailwind/shadcn + Vaul drawer + vite-plugin-pwa",
+      "category": "React SPA",
+      "base_reference": {
+        "starter_name": "shadcn/ui Vite install + Vaul drawer + vite-plugin-pwa",
+        "url_or_cmd": "npm create vite@latest meal-nudge -- --template react-ts && npx shadcn@latest init && npx shadcn@latest add drawer button input toggle-group",
+        "what_you_reuse": "Accessible primitives, a gesture-driven bottom drawer (Vaul) and theming come out of one CLI."
+      },
+      "summary_one_liner": "Most flexible, best-documented React stack; calm custom look with physical swipe sheets.",
+      "bundle_size_est_kb": 85,
+      "setup_time_hours": 1.5,
+      "scores": {
+        "ui_quality": 8,
+        "performance_speed": 8,
+        "starter_reuse": 9,
+        "cloudflare_fit": 9,
+        "pwa_push_readiness": 8,
+        "mvp_velocity": 8,
+        "future_extensibility": 9
+      },
+      "pros": [
+        "Huge ecosystem and LLM-friendly code generation",
+        "Vaul drawer gives native-feeling swipe sheets",
+        "Own the component code, no lock-in",
+        "Easy path to charts and AI SDKs"
+      ],
+      "cons": [
+        "Looks web-ish without Material tuning",
+        "More assembly than a full mobile kit",
+        "Radix adds some bundle weight"
+      ],
+      "interaction_deltas": {
+        "native_bottom_sheets_gestures": {
+          "deltas": { "ui_quality": 2, "mvp_velocity": 0 },
+          "reason": "Vaul drawer is drop-in with snap points and drag-dismiss"
+        },
+        "notification_inline_actions": {
+          "deltas": { "pwa_push_readiness": 1, "cloudflare_fit": 0 },
+          "reason": "Custom injectManifest SW handles Ate/Snooze actions"
+        },
+        "zero_latency_offline_pwa": {
+          "deltas": { "performance_speed": 1, "starter_reuse": 1 },
+          "reason": "vite-plugin-pwa precache and Dexie give instant offline loads"
+        },
+        "zero_backend_infra_only": {
+          "deltas": { "cloudflare_fit": 1, "pwa_push_readiness": -3, "mvp_velocity": 2 },
+          "reason": "Client-only timers die when Android backgrounds the PWA"
+        },
+        "voice_ai_ready_shell": {
+          "deltas": { "future_extensibility": 2, "ui_quality": 0 },
+          "reason": "Best AI SDK and Web Speech ecosystem support in React"
+        },
+        "rich_local_trend_charts": {
+          "deltas": { "future_extensibility": 1, "performance_speed": -1 },
+          "reason": "shadcn charts (Recharts) are ready but heavy-ish"
+        }
+      }
+    },
+    {
+      "canonical_id": "sveltekit-cloudflare-pwa",
+      "name": "SvelteKit (SPA mode) + adapter-cloudflare + @vite-pwa/sveltekit",
+      "category": "Svelte/SvelteKit",
+      "base_reference": {
+        "starter_name": "Cloudflare C3 SvelteKit template + @vite-pwa/sveltekit",
+        "url_or_cmd": "npm create cloudflare@latest meal-nudge -- --framework=svelte (then add https://github.com/vite-pwa/sveltekit)",
+        "what_you_reuse": "Routing, Cloudflare adapter and wrangler config, plus a PWA plugin, all wired up together."
+      },
+      "summary_one_liner": "Tiny, fast bundles, and the push API can live in the same Cloudflare project.",
+      "bundle_size_est_kb": 40,
+      "setup_time_hours": 2.0,
+      "scores": {
+        "ui_quality": 7,
+        "performance_speed": 9,
+        "starter_reuse": 7,
+        "cloudflare_fit": 10,
+        "pwa_push_readiness": 8,
+        "mvp_velocity": 8,
+        "future_extensibility": 8
+      },
+      "pros": [
+        "Smallest bundles among full frameworks",
+        "First-class Cloudflare adapter via C3",
+        "+server.ts routes can hold push API",
+        "Svelte transitions make calm animations easy"
+      ],
+      "cons": [
+        "Cron handler needs separate Worker export",
+        "Fewer polished mobile component kits",
+        "SSR features unused for local-only app"
+      ],
+      "interaction_deltas": {
+        "native_bottom_sheets_gestures": {
+          "deltas": { "ui_quality": 1, "mvp_velocity": -1 },
+          "reason": "No Vaul equivalent; hand-roll or use Konsta Svelte"
+        },
+        "notification_inline_actions": {
+          "deltas": { "pwa_push_readiness": 1, "cloudflare_fit": 0 },
+          "reason": "src/service-worker.ts handles notificationclick actions natively"
+        },
+        "zero_latency_offline_pwa": {
+          "deltas": { "performance_speed": 1, "starter_reuse": 0 },
+          "reason": "Tiny precached shell; prerender all routes as SPA"
+        },
+        "zero_backend_infra_only": {
+          "deltas": { "cloudflare_fit": 0, "pwa_push_readiness": -3, "mvp_velocity": 1 },
+          "reason": "Loses its key advantage of a co-located push endpoint"
+        },
+        "voice_ai_ready_shell": {
+          "deltas": { "future_extensibility": 1, "ui_quality": 0 },
+          "reason": "Web Speech or Workers AI route integrates cleanly"
+        },
+        "rich_local_trend_charts": {
+          "deltas": { "future_extensibility": 1, "performance_speed": -1 },
+          "reason": "LayerChart or uPlot work well; small cost"
+        }
+      }
+    },
+    {
+      "canonical_id": "preact-vite-pwa",
+      "name": "Preact + Vite + Tailwind + vite-plugin-pwa",
+      "category": "Solid/Preact",
+      "base_reference": {
+        "starter_name": "create-preact (Vite-based official scaffolder) + vite-plugin-pwa",
+        "url_or_cmd": "npm init preact (https://github.com/preactjs/create-preact)",
+        "what_you_reuse": "Vite config, router, a TypeScript setup and a React-compatible API at a fraction of the size."
+      },
+      "summary_one_liner": "A React mental model at about 10KB of runtime; the fastest cold start on cheap Android phones.",
+      "bundle_size_est_kb": 25,
+      "setup_time_hours": 1.5,
+      "scores": {
+        "ui_quality": 6,
+        "performance_speed": 10,
+        "starter_reuse": 6,
+        "cloudflare_fit": 9,
+        "pwa_push_readiness": 8,
+        "mvp_velocity": 7,
+        "future_extensibility": 7
+      },
+      "pros": [
+        "Tiny runtime, instant startup",
+        "Signals give simple reactive local state",
+        "preact/compat unlocks most React libraries",
+        "Static deploy to Workers Assets"
+      ],
+      "cons": [
+        "No mobile UI kit; build components yourself",
+        "Compat edge cases with Radix and Vaul",
+        "Smaller ecosystem for AI widgets"
+      ],
+      "interaction_deltas": {
+        "native_bottom_sheets_gestures": {
+          "deltas": { "ui_quality": 1, "mvp_velocity": -2 },
+          "reason": "Hand-roll sheet gestures or fight compat quirks"
+        },
+        "notification_inline_actions": {
+          "deltas": { "pwa_push_readiness": 1, "cloudflare_fit": 0 },
+          "reason": "Framework-agnostic SW; same code as React options"
+        },
+        "zero_latency_offline_pwa": {
+          "deltas": { "performance_speed": 0, "starter_reuse": 0 },
+          "reason": "Already near-instant; precache adds little extra"
+        },
+        "zero_backend_infra_only": {
+          "deltas": { "cloudflare_fit": 1, "pwa_push_readiness": -3, "mvp_velocity": 2 },
+          "reason": "Static only; reminders limited to app-open state"
+        },
+        "voice_ai_ready_shell": {
+          "deltas": { "future_extensibility": 1, "ui_quality": 0 },
+          "reason": "Web Speech API is framework-agnostic; easy mic hook"
+        },
+        "rich_local_trend_charts": {
+          "deltas": { "future_extensibility": 1, "performance_speed": -2 },
+          "reason": "Chart libs dwarf the tiny base bundle"
+        }
+      }
+    },
+    {
+      "canonical_id": "ionic-react-pwa",
+      "name": "Ionic React (Material mode) + Capacitor-ready PWA",
+      "category": "Mobile UI Kit",
+      "base_reference": {
+        "starter_name": "Ionic React tabs starter (Vite)",
+        "url_or_cmd": "npm i -g @ionic/cli && ionic start meal-nudge tabs --type=react",
+        "what_you_reuse": "Full native shell: stack navigation, modal sheets, gestures, pickers, and a path to Capacitor for a later APK."
+      },
+      "summary_one_liner": "The most native Android feel and a free bridge to a Capacitor app, at heavier cost.",
+      "bundle_size_est_kb": 220,
+      "setup_time_hours": 2.0,
+      "scores": {
+        "ui_quality": 9,
+        "performance_speed": 5,
+        "starter_reuse": 9,
+        "cloudflare_fit": 7,
+        "pwa_push_readiness": 6,
+        "mvp_velocity": 7,
+        "future_extensibility": 8
+      },
+      "pros": [
+        "Platform-adaptive Material components and transitions",
+        "ion-modal sheet breakpoints built in",
+        "Datetime picker suits window editing",
+        "Capacitor path toward native Android later"
+      ],
+      "cons": [
+        "Heavy web components hurt cold start",
+        "Starter ships no PWA service worker",
+        "Ionic push docs push Capacitor/FCM, not Web Push"
+      ],
+      "interaction_deltas": {
+        "native_bottom_sheets_gestures": {
+          "deltas": { "ui_quality": 1, "mvp_velocity": 1 },
+          "reason": "ion-modal breakpoints give native sheets for free"
+        },
+        "notification_inline_actions": {
+          "deltas": { "pwa_push_readiness": 1, "cloudflare_fit": 0 },
+          "reason": "Must add custom Workbox SW; Ionic adds nothing here"
+        },
+        "zero_latency_offline_pwa": {
+          "deltas": { "performance_speed": 1, "starter_reuse": -1 },
+          "reason": "Precache helps but large bundle; manual PWA wiring"
+        },
+        "zero_backend_infra_only": {
+          "deltas": { "cloudflare_fit": 1, "pwa_push_readiness": -3, "mvp_velocity": 1 },
+          "reason": "In-app reminders only; native feel without real nudges"
+        },
+        "voice_ai_ready_shell": {
+          "deltas": { "future_extensibility": 2, "ui_quality": 0 },
+          "reason": "Capacitor speech plugins available when going native"
+        },
+        "rich_local_trend_charts": {
+          "deltas": { "future_extensibility": 1, "performance_speed": -1 },
+          "reason": "React chart libs work; adds to already-heavy bundle"
+        }
+      }
+    },
+    {
+      "canonical_id": "framework7-pwa",
+      "name": "Framework7 (Material theme) PWA",
+      "category": "Mobile UI Kit",
+      "base_reference": {
+        "starter_name": "Framework7 CLI PWA template (React, Vue, Svelte or core)",
+        "url_or_cmd": "npx framework7-cli create (https://github.com/framework7io/framework7)",
+        "what_you_reuse": "Full-app native shell: views/router, sheet modals, swipe-to-close, a service worker and a manifest generated by the CLI."
+      },
+      "summary_one_liner": "A batteries-included native Android look whose CLI scaffolds the PWA directly.",
+      "bundle_size_est_kb": 160,
+      "setup_time_hours": 1.5,
+      "scores": {
+        "ui_quality": 9,
+        "performance_speed": 6,
+        "starter_reuse": 9,
+        "cloudflare_fit": 8,
+        "pwa_push_readiness": 7,
+        "mvp_velocity": 8,
+        "future_extensibility": 6
+      },
+      "pros": [
+        "Very convincing Material Android look",
+        "Swipeable sheet modals and pickers included",
+        "CLI generates PWA manifest and SW",
+        "Works with React, Vue or Svelte"
+      ],
+      "cons": [
+        "Opinionated router fights framework routers",
+        "Smaller, slower-moving community",
+        "Generated SW needs rework for push"
+      ],
+      "interaction_deltas": {
+        "native_bottom_sheets_gestures": {
+          "deltas": { "ui_quality": 1, "mvp_velocity": 1 },
+          "reason": "Sheet modal with swipeToClose and swipeToStep built-in"
+        },
+        "notification_inline_actions": {
+          "deltas": { "pwa_push_readiness": 1, "cloudflare_fit": 0 },
+          "reason": "Extend generated SW with push and notificationclick handlers"
+        },
+        "zero_latency_offline_pwa": {
+          "deltas": { "performance_speed": 1, "starter_reuse": 1 },
+          "reason": "CLI Workbox setup precaches app shell"
+        },
+        "zero_backend_infra_only": {
+          "deltas": { "cloudflare_fit": 1, "pwa_push_readiness": -3, "mvp_velocity": 2 },
+          "reason": "Pure static PWA; reminders only while open"
+        },
+        "voice_ai_ready_shell": {
+          "deltas": { "future_extensibility": 0, "ui_quality": 0 },
+          "reason": "Possible but fewer AI integration examples"
+        },
+        "rich_local_trend_charts": {
+          "deltas": { "future_extensibility": 1, "performance_speed": -1 },
+          "reason": "Basic built-in charts; richer needs external lib"
+        }
+      }
+    },
+    {
+      "canonical_id": "vue-quasar-pwa",
+      "name": "Vue 3 + Quasar (PWA mode, InjectManifest)",
+      "category": "Vue/Nuxt",
+      "base_reference": {
+        "starter_name": "Quasar CLI project with PWA mode",
+        "url_or_cmd": "npm init quasar@latest && quasar mode add pwa",
+        "what_you_reuse": "Material components, bottom sheets, a time picker, touch-swipe directives and a Workbox InjectManifest service worker."
+      },
+      "summary_one_liner": "A complete Material Vue kit with first-class PWA mode; strong all-rounder outside React.",
+      "bundle_size_est_kb": 140,
+      "setup_time_hours": 2.0,
+      "scores": {
+        "ui_quality": 8,
+        "performance_speed": 7,
+        "starter_reuse": 9,
+        "cloudflare_fit": 8,
+        "pwa_push_readiness": 8,
+        "mvp_velocity": 8,
+        "future_extensibility": 7
+      },
+      "pros": [
+        "PWA mode is a single CLI command",
+        "QTime and QBottomSheet fit the PRD",
+        "Material design with Android feel",
+        "Tree-shaken components keep size moderate"
+      ],
+      "cons": [
+        "Quasar CLI conventions add learning curve",
+        "Heavier than Svelte or Preact",
+        "Less AI-codegen training data than React"
+      ],
+      "interaction_deltas": {
+        "native_bottom_sheets_gestures": {
+          "deltas": { "ui_quality": 1, "mvp_velocity": 0 },
+          "reason": "QDialog bottom position + v-touch-swipe covers it"
+        },
+        "notification_inline_actions": {
+          "deltas": { "pwa_push_readiness": 1, "cloudflare_fit": 0 },
+          "reason": "InjectManifest custom-service-worker.js handles actions cleanly"
+        },
+        "zero_latency_offline_pwa": {
+          "deltas": { "performance_speed": 1, "starter_reuse": 1 },
+          "reason": "PWA mode precaches with Workbox by default"
+        },
+        "zero_backend_infra_only": {
+          "deltas": { "cloudflare_fit": 1, "pwa_push_readiness": -3, "mvp_velocity": 2 },
+          "reason": "Static SPA only; no scheduled push"
+        },
+        "voice_ai_ready_shell": {
+          "deltas": { "future_extensibility": 1, "ui_quality": 0 },
+          "reason": "Vue composables wrap Web Speech easily"
+        },
+        "rich_local_trend_charts": {
+          "deltas": { "future_extensibility": 1, "performance_speed": -1 },
+          "reason": "vue-echarts or Chart.js; moderate weight"
+        }
+      }
+    },
+    {
+      "canonical_id": "solid-vite-pwa",
+      "name": "SolidJS + Vite + Tailwind + vite-plugin-pwa",
+      "category": "Solid/Preact",
+      "base_reference": {
+        "starter_name": "Solid official Vite templates + vite-plugin-pwa",
+        "url_or_cmd": "npx degit solidjs/templates/ts-tailwindcss meal-nudge (https://github.com/solidjs/templates)",
+        "what_you_reuse": "A Vite + TS + Tailwind base with fine-grained reactivity; the PWA plugin adds the SW and manifest."
+      },
+      "summary_one_liner": "Top-tier runtime speed with JSX ergonomics, but the thinnest mobile UI ecosystem.",
+      "bundle_size_est_kb": 30,
+      "setup_time_hours": 2.0,
+      "scores": {
+        "ui_quality": 6,
+        "performance_speed": 10,
+        "starter_reuse": 5,
+        "cloudflare_fit": 9,
+        "pwa_push_readiness": 8,
+        "mvp_velocity": 6,
+        "future_extensibility": 7
+      },
+      "pros": [
+        "Fastest reactive runtime, tiny bundle",
+        "JSX familiar to React developers",
+        "Kobalte/Corvu offer accessible primitives",
+        "Static deploy to Workers Assets"
+      ],
+      "cons": [
+        "No native-feeling mobile UI kit",
+        "Reactivity gotchas versus React habits",
+        "Smaller ecosystem for charts and AI"
+      ],
+      "interaction_deltas": {
+        "native_bottom_sheets_gestures": {
+          "deltas": { "ui_quality": 1, "mvp_velocity": -1 },
+          "reason": "Corvu drawer exists but less mature than Vaul"
+        },
+        "notification_inline_actions": {
+          "deltas": { "pwa_push_readiness": 1, "cloudflare_fit": 0 },
+          "reason": "Same framework-agnostic injectManifest SW"
+        },
+        "zero_latency_offline_pwa": {
+          "deltas": { "performance_speed": 0, "starter_reuse": 0 },
+          "reason": "Already instant; precache is standard plugin config"
+        },
+        "zero_backend_infra_only": {
+          "deltas": { "cloudflare_fit": 1, "pwa_push_readiness": -3, "mvp_velocity": 2 },
+          "reason": "Static only; reminders need app open"
+        },
+        "voice_ai_ready_shell": {
+          "deltas": { "future_extensibility": 0, "ui_quality": 0 },
+          "reason": "Doable, but fewer ready-made AI components"
+        },
+        "rich_local_trend_charts": {
+          "deltas": { "future_extensibility": 1, "performance_speed": -1 },
+          "reason": "uPlot or Chart.js via wrappers; light cost"
+        }
+      }
+    },
+    {
+      "canonical_id": "hono-htmx-alpine-workers",
+      "name": "Single Hono Worker (push API + cron) + Static Assets + Alpine.js UI",
+      "category": "Lightweight/Zero-Build",
+      "base_reference": {
+        "starter_name": "create-hono cloudflare-workers template + Workers Static Assets",
+        "url_or_cmd": "npm create hono@latest meal-nudge (choose cloudflare-workers template)",
+        "what_you_reuse": "One wrangler project holding the static PWA, the subscribe API, the scheduled() cron handler and KV/DO bindings."
+      },
+      "summary_one_liner": "Simplest infra: one Worker does it all; Alpine keeps the client local-first, with no build step.",
+      "bundle_size_est_kb": 20,
+      "setup_time_hours": 1.5,
+      "scores": {
+        "ui_quality": 5,
+        "performance_speed": 9,
+        "starter_reuse": 5,
+        "cloudflare_fit": 10,
+        "pwa_push_readiness": 9,
+        "mvp_velocity": 7,
+        "future_extensibility": 5
+      },
+      "pros": [
+        "One deploy covers UI, API, cron",
+        "Push backend is first-class, not bolted on",
+        "Tiny client, no framework build",
+        "Free tier covers everything easily"
+      ],
+      "cons": [
+        "HTMX server-rendering conflicts with local-only data",
+        "No component kit; hand-styled UI",
+        "Alpine state gets messy as features grow"
+      ],
+      "interaction_deltas": {
+        "native_bottom_sheets_gestures": {
+          "deltas": { "ui_quality": 1, "mvp_velocity": -2 },
+          "reason": "Hand-built CSS sheet and touch handling needed"
+        },
+        "notification_inline_actions": {
+          "deltas": { "pwa_push_readiness": 1, "cloudflare_fit": 1 },
+          "reason": "Snooze endpoint and DO alarm in same Worker"
+        },
+        "zero_latency_offline_pwa": {
+          "deltas": { "performance_speed": 0, "starter_reuse": -1 },
+          "reason": "Must hand-write SW precache without Workbox plugin"
+        },
+        "zero_backend_infra_only": {
+          "deltas": { "cloudflare_fit": -1, "pwa_push_readiness": -3, "mvp_velocity": 1 },
+          "reason": "Defeats its purpose; worker is the core value"
+        },
+        "voice_ai_ready_shell": {
+          "deltas": { "future_extensibility": 1, "ui_quality": 0 },
+          "reason": "Workers AI Whisper route trivially addable later"
+        },
+        "rich_local_trend_charts": {
+          "deltas": { "future_extensibility": 1, "performance_speed": -1 },
+          "reason": "Chart.js via CDN works but unstructured"
+        }
+      }
+    },
+    {
+      "canonical_id": "vanilla-lit-pwa",
+      "name": "PWABuilder pwa-starter (Lit web components + Vite + Workbox)",
+      "category": "Lightweight/Zero-Build",
+      "base_reference": {
+        "starter_name": "PWABuilder pwa-starter",
+        "url_or_cmd": "https://github.com/pwa-builder/pwa-starter",
+        "what_you_reuse": "A Microsoft-maintained PWA baseline: manifest, Workbox SW, install prompt, Lit routing and Web Awesome/Shoelace components."
+      },
+      "summary_one_liner": "Standards-first PWA template with install and SW best practices already done.",
+      "bundle_size_est_kb": 50,
+      "setup_time_hours": 1.5,
+      "scores": {
+        "ui_quality": 6,
+        "performance_speed": 9,
+        "starter_reuse": 8,
+        "cloudflare_fit": 9,
+        "pwa_push_readiness": 8,
+        "mvp_velocity": 7,
+        "future_extensibility": 6
+      },
+      "pros": [
+        "PWA install and SW best practices baked in",
+        "Web standards, minimal framework churn",
+        "Small bundle, fast on mid-range Android",
+        "Static output deploys anywhere on Cloudflare"
+      ],
+      "cons": [
+        "Shoelace/Web Awesome looks desktop-ish, not Material",
+        "Lit is less familiar to many developers",
+        "Fewer mobile gesture components"
+      ],
+      "interaction_deltas": {
+        "native_bottom_sheets_gestures": {
+          "deltas": { "ui_quality": 1, "mvp_velocity": -2 },
+          "reason": "Drawer exists; native swipe physics hand-built"
+        },
+        "notification_inline_actions": {
+          "deltas": { "pwa_push_readiness": 1, "cloudflare_fit": 0 },
+          "reason": "Template SW is easy to extend with push handlers"
+        },
+        "zero_latency_offline_pwa": {
+          "deltas": { "performance_speed": 1, "starter_reuse": 1 },
+          "reason": "Offline precache already configured in template"
+        },
+        "zero_backend_infra_only": {
+          "deltas": { "cloudflare_fit": 1, "pwa_push_readiness": -3, "mvp_velocity": 2 },
+          "reason": "Static deploy only; no background reminders"
+        },
+        "voice_ai_ready_shell": {
+          "deltas": { "future_extensibility": 0, "ui_quality": 0 },
+          "reason": "Web Speech easy; AI component ecosystem thin"
+        },
+        "rich_local_trend_charts": {
+          "deltas": { "future_extensibility": 1, "performance_speed": -1 },
+          "reason": "Framework-agnostic uPlot or Chart.js fit fine"
+        }
+      }
+    }
+  ],
+  "mvp_tiers": [
+    {
+      "tier_id": "tier-1-half-day",
+      "name": "Local-Only Check-In Card (no push worker)",
+      "effort_bucket": "Half-day (~3-5 hrs)",
+      "user_impact_score": 5,
+      "infra_simplicity_score": 10,
+      "push_strategy": "No background push. The app works out the active or most recent window on open and shows the check-in card; while the app is open or recently foregrounded, setTimeout calls registration.showNotification at window start. Expect missed nudges whenever Android backgrounds or kills the tab.",
+      "infra_and_accounts": [
+        "Cloudflare account (free)",
+        "Wrangler CLI deploy to Workers Static Assets (*.workers.dev URL)"
+      ],
+      "major_features": [
+        "Installable PWA (manifest + vite-plugin-pwa precache)",
+        "Edit 2-4 preset eating windows",
+        "Single focused card with Ate / Snooze / Skipped",
+        "Ate flow: optional note + Just now / 30m / 1h chips",
+        "Dexie/IndexedDB log store with the PRD schema + JSON export"
+      ],
+      "deferred_out_of_scope": [
+        "Background Web Push and VAPID",
+        "Notification action buttons",
+        "History timeline and CSV export"
+      ],
+      "recommended_for": "Pick this to validate the card interaction and schema today, before any push plumbing."
+    },
+    {
+      "tier_id": "tier-2-one-day",
+      "name": "Real Android Web Push via Worker Cron + KV",
+      "effort_bucket": "1 day (~6-10 hrs)",
+      "user_impact_score": 8,
+      "infra_simplicity_score": 8,
+      "push_strategy": "The PWA subscribes with a VAPID public key and POSTs the subscription, windows and IANA timezone to /api/subscribe. A Cron Trigger (*/5 * * * *) reads KV, and for any window that opened since the last run (not yet logged or skipped, per a client-synced 'closed' flag) it sends a VAPID-signed, aes128gcm-encrypted push via Web Crypto. The service worker push handler calls showNotification with a tag per window.",
+      "infra_and_accounts": [
+        "Cloudflare account (free)",
+        "Single Worker: Static Assets + fetch API + scheduled() cron",
+        "Workers KV namespace (subscription + windows, single user)",
+        "VAPID key pair stored as Wrangler secrets"
+      ],
+      "major_features": [
+        "Everything in Tier 1",
+        "Enable-nudges permission button + push subscription",
+        "Cron-driven window-open nudges that work with the app closed",
+        "Notification tap deep-links to the window's check-in card",
+        "Snooze stored locally and re-nudged at the next cron tick"
+      ],
+      "deferred_out_of_scope": [
+        "Minute-precise snooze timing",
+        "Inline Ate/Snooze notification actions",
+        "Charts and trend analysis"
+      ],
+      "recommended_for": "The default POC target: genuine self-contained reminders with one tiny Worker."
+    },
+    {
+      "tier_id": "tier-3-weekend",
+      "name": "Precise Snooze + Inline Notification Actions (Durable Object alarms)",
+      "effort_bucket": "Weekend (~2 days)",
+      "user_impact_score": 9,
+      "infra_simplicity_score": 6,
+      "push_strategy": "One SQLite-backed Durable Object holds the subscription and schedule and sets alarm() to the next exact window start or snooze time, so cron becomes unnecessary. Notification actions (Android shows at most 2) handle Ate and Snooze +30m: the service worker writes Ate logs straight to IndexedDB and POSTs snoozes to the DO, which re-arms its alarm. reminderSentAt and openedAt are recorded for trend data.",
+      "infra_and_accounts": [
+        "Cloudflare account (free)",
+        "Worker + Static Assets",
+        "Durable Object binding (SQLite storage class, free plan)",
+        "VAPID secrets"
+      ],
+      "major_features": [
+        "Everything in Tier 2",
+        "Exact snooze re-nudges (+30m / +1h) via DO alarms",
+        "Inline Ate / Snooze notification actions without opening the app",
+        "Retroactive catch-up card for windows missed earlier in the day",
+        "Daily history timeline + CSV export"
+      ],
+      "deferred_out_of_scope": [
+        "Trend charts and adaptive window suggestions",
+        "Voice input",
+        "Multi-device or multi-user support"
+      ],
+      "recommended_for": "Pick this once Tier 2 shows the habit sticks and snooze precision matters."
+    },
+    {
+      "tier_id": "tier-4-three-four-days",
+      "name": "Trend-Visualizing, Voice-Ready Prototype",
+      "effort_bucket": "3-4 days",
+      "user_impact_score": 10,
+      "infra_simplicity_score": 5,
+      "push_strategy": "Tier 3's Durable Object alarms, plus window times that adapt to local trend stats. The client computes suggested window shifts from IndexedDB, and only the updated window times sync to the DO, so logs never leave the phone.",
+      "infra_and_accounts": [
+        "Cloudflare account (free)",
+        "Worker + Static Assets + Durable Object",
+        "VAPID secrets",
+        "Optional later: Workers AI binding for transcription or meal parsing (not used in v0)"
+      ],
+      "major_features": [
+        "Everything in Tier 3",
+        "Lazy-loaded local trend charts (eaten-time distribution per window, skip rate, log delay)",
+        "Suggested window adjustments from median eatenAt, accepted with one tap",
+        "Mic button shell next to the note input with an inputMethod field and a pluggable parser interface (Web Speech API behind a flag)",
+        "JSON import/restore for a phone migration"
+      ],
+      "deferred_out_of_scope": [
+        "LLM meal parsing and nutrition data",
+        "Cloud sync or accounts",
+        "Native Kotlin wrapper"
+      ],
+      "recommended_for": "Pick this when the POC is validated and you want data-backed insight before going native."
+    }
+  ]
+}

@@ -1,0 +1,697 @@
+{
+  "agent": "Grok 4.7",
+  "generated_summary": "Ship Meal Nudge as a static installable PWA and keep every meal log in IndexedDB; the only server state is a push subscription plus eating-window times. Android Chrome cannot schedule a reminder after the app is backgrounded, so a tiny Cloudflare Worker must send VAPID Web Push from a Cron Trigger or a Durable Object alarm. The fastest native-feeling build is Vite + React + Konsta UI with vite-plugin-pwa; Quasar is the stronger batteries-included PWA, and SvelteKit is the leanest official Cloudflare host.",
+  "android_web_push_reality_check": "Chrome ended development of Notification Triggers (showTrigger / TimestampTrigger) before they shipped, and Chrome kills an idle service worker, so page timers and worker timers never fire for a backgrounded PWA. The working mechanism is Web Push: the installed app calls pushManager.subscribe with your VAPID public key, the Worker stores only that subscription and the next nudge time in KV or a SQLite Durable Object, and a one-minute Cron or a Durable Object alarm POSTs a WebCrypto-encrypted payload to the endpoint Chrome returns (FCM under the hood, no Firebase project). The service worker push event calls showNotification; Doze may delay it by minutes, which still fits a multi-hour eating window, and meal logs never leave the phone.",
+  "options": [
+    {
+      "canonical_id": "vite-react-konsta-pwa",
+      "name": "Vite + React + Konsta UI + vite-plugin-pwa",
+      "category": "Mobile UI Kit",
+      "base_reference": {
+        "starter_name": "Konsta UI",
+        "url_or_cmd": "https://github.com/konstaui/konsta",
+        "what_you_reuse": "Material Page, Navbar, Button, Sheet, and List on top of a Vite React app, so the Android chrome is composed rather than drawn."
+      },
+      "summary_one_liner": "React speed with Konsta Material components and a generated PWA shell.",
+      "bundle_size_est_kb": 70,
+      "setup_time_hours": 3,
+      "scores": {
+        "ui_quality": 9,
+        "performance_speed": 7,
+        "starter_reuse": 7,
+        "cloudflare_fit": 8,
+        "pwa_push_readiness": 8,
+        "mvp_velocity": 8,
+        "future_extensibility": 8
+      },
+      "pros": [
+        "Material components match Android Chrome",
+        "Sheets, navbar, and safe areas included",
+        "Static asset deploy stays on free tier"
+      ],
+      "cons": [
+        "No single official PWA starter",
+        "React is heavier than Preact",
+        "Push sender is a second deploy"
+      ],
+      "interaction_deltas": {
+        "native_bottom_sheets_gestures": {
+          "deltas": { "ui_quality": 1, "mvp_velocity": -1 },
+          "reason": "Konsta Sheet exists; extra gesture polish costs time"
+        },
+        "notification_inline_actions": {
+          "deltas": { "pwa_push_readiness": 1, "cloudflare_fit": 0 },
+          "reason": "Actions live in the service worker, not React"
+        },
+        "zero_latency_offline_pwa": {
+          "deltas": { "performance_speed": 1, "starter_reuse": 0 },
+          "reason": "vite-plugin-pwa precaches the app shell"
+        },
+        "zero_backend_infra_only": {
+          "deltas": { "cloudflare_fit": 1, "pwa_push_readiness": -3, "mvp_velocity": 2 },
+          "reason": "Pages-only ship skips the push Worker"
+        },
+        "voice_ai_ready_shell": {
+          "deltas": { "future_extensibility": 1, "ui_quality": 0 },
+          "reason": "Mic button fits beside the React field"
+        },
+        "rich_local_trend_charts": {
+          "deltas": { "future_extensibility": 1, "performance_speed": -1 },
+          "reason": "A React chart library adds visible weight"
+        }
+      }
+    },
+    {
+      "canonical_id": "vite-react-shadcn-pwa",
+      "name": "Vite + React + Tailwind/shadcn + vite-plugin-pwa",
+      "category": "React SPA",
+      "base_reference": {
+        "starter_name": "shadcn/ui Vite template",
+        "url_or_cmd": "pnpm dlx shadcn@latest init -t vite",
+        "what_you_reuse": "Scaffolds Vite, Tailwind, and copy-in Card, Button, and the Vaul-based Drawer instead of starting a design system."
+      },
+      "summary_one_liner": "Best component ecosystem, still needs a pass to feel native.",
+      "bundle_size_est_kb": 95,
+      "setup_time_hours": 2.5,
+      "scores": {
+        "ui_quality": 7,
+        "performance_speed": 6,
+        "starter_reuse": 9,
+        "cloudflare_fit": 8,
+        "pwa_push_readiness": 8,
+        "mvp_velocity": 8,
+        "future_extensibility": 9
+      },
+      "pros": [
+        "Vite project scaffolded by the CLI",
+        "Vaul drawer comes from the registry",
+        "Strongest path for later voice UI"
+      ],
+      "cons": [
+        "Desktop look until you restyle it",
+        "Radix primitives add script weight",
+        "Thumb zones need a mobile pass"
+      ],
+      "interaction_deltas": {
+        "native_bottom_sheets_gestures": {
+          "deltas": { "ui_quality": 1, "mvp_velocity": -1 },
+          "reason": "Vaul drawer helps; thumb gestures still need tuning"
+        },
+        "notification_inline_actions": {
+          "deltas": { "pwa_push_readiness": 1, "cloudflare_fit": 0 },
+          "reason": "Click handler opens the check-in route"
+        },
+        "zero_latency_offline_pwa": {
+          "deltas": { "performance_speed": 1, "starter_reuse": 0 },
+          "reason": "Workbox precache makes repeat opens instant"
+        },
+        "zero_backend_infra_only": {
+          "deltas": { "cloudflare_fit": 1, "pwa_push_readiness": -3, "mvp_velocity": 2 },
+          "reason": "Static Vite assets are the happy path"
+        },
+        "voice_ai_ready_shell": {
+          "deltas": { "future_extensibility": 1, "ui_quality": 0 },
+          "reason": "Input row can reserve a mic slot"
+        },
+        "rich_local_trend_charts": {
+          "deltas": { "future_extensibility": 1, "performance_speed": -1 },
+          "reason": "Chart components pull in extra JavaScript"
+        }
+      }
+    },
+    {
+      "canonical_id": "sveltekit-cloudflare-pwa",
+      "name": "SvelteKit + adapter-cloudflare + vite-plugin-pwa",
+      "category": "Svelte/SvelteKit",
+      "base_reference": {
+        "starter_name": "SvelteKit",
+        "url_or_cmd": "npx sv create",
+        "what_you_reuse": "Official Workers adapter via npx sv add sveltekit-adapter, plus @vite-pwa/sveltekit for the manifest and service worker."
+      },
+      "summary_one_liner": "Small client and a first-party Cloudflare adapter, UI kit not included.",
+      "bundle_size_est_kb": 35,
+      "setup_time_hours": 3.5,
+      "scores": {
+        "ui_quality": 6,
+        "performance_speed": 9,
+        "starter_reuse": 7,
+        "cloudflare_fit": 9,
+        "pwa_push_readiness": 8,
+        "mvp_velocity": 7,
+        "future_extensibility": 8
+      },
+      "pros": [
+        "Official adapter deploys to Workers",
+        "Compiled UI stays small on device",
+        "Konsta Svelte can be added later"
+      ],
+      "cons": [
+        "Starter has no Material components",
+        "Durable Object exports are unsupported",
+        "Cron fits better in a sibling Worker"
+      ],
+      "interaction_deltas": {
+        "native_bottom_sheets_gestures": {
+          "deltas": { "ui_quality": 1, "mvp_velocity": -1 },
+          "reason": "Konsta Svelte sheet is a separate add-on"
+        },
+        "notification_inline_actions": {
+          "deltas": { "pwa_push_readiness": 1, "cloudflare_fit": -1 },
+          "reason": "Reschedule cannot live inside the SvelteKit worker"
+        },
+        "zero_latency_offline_pwa": {
+          "deltas": { "performance_speed": 1, "starter_reuse": 0 },
+          "reason": "Plugin precaches routes for an instant reopen"
+        },
+        "zero_backend_infra_only": {
+          "deltas": { "cloudflare_fit": 1, "pwa_push_readiness": -3, "mvp_velocity": 1 },
+          "reason": "Static adapter mode skips the push Worker"
+        },
+        "voice_ai_ready_shell": {
+          "deltas": { "future_extensibility": 1, "ui_quality": 0 },
+          "reason": "Svelte input can reserve a mic control"
+        },
+        "rich_local_trend_charts": {
+          "deltas": { "future_extensibility": 1, "performance_speed": 0 },
+          "reason": "A small Svelte chart stays cheap to add"
+        }
+      }
+    },
+    {
+      "canonical_id": "preact-vite-pwa",
+      "name": "Preact + Vite PWA template",
+      "category": "Solid/Preact",
+      "base_reference": {
+        "starter_name": "create-pwa preact-ts",
+        "url_or_cmd": "npm create @vite-pwa/pwa@latest",
+        "what_you_reuse": "The preact-ts template generates Vite, TypeScript, the web manifest, and a registered service worker."
+      },
+      "summary_one_liner": "Tiny installable shell when you style the check-in card yourself.",
+      "bundle_size_est_kb": 22,
+      "setup_time_hours": 4,
+      "scores": {
+        "ui_quality": 5,
+        "performance_speed": 10,
+        "starter_reuse": 8,
+        "cloudflare_fit": 8,
+        "pwa_push_readiness": 9,
+        "mvp_velocity": 6,
+        "future_extensibility": 6
+      },
+      "pros": [
+        "PWA template already wires the worker",
+        "Smallest interactive bundle in this set",
+        "Static files suit the free plan"
+      ],
+      "cons": [
+        "No Material kit ships with it",
+        "Native feel means custom CSS",
+        "Partial compatibility with React libraries"
+      ],
+      "interaction_deltas": {
+        "native_bottom_sheets_gestures": {
+          "deltas": { "ui_quality": 1, "mvp_velocity": -2 },
+          "reason": "No sheet primitive; gestures are hand-built"
+        },
+        "notification_inline_actions": {
+          "deltas": { "pwa_push_readiness": 1, "cloudflare_fit": 0 },
+          "reason": "Service worker slot already exists in the template"
+        },
+        "zero_latency_offline_pwa": {
+          "deltas": { "performance_speed": 1, "starter_reuse": 1 },
+          "reason": "Precache config ships inside the template"
+        },
+        "zero_backend_infra_only": {
+          "deltas": { "cloudflare_fit": 1, "pwa_push_readiness": -3, "mvp_velocity": 2 },
+          "reason": "Drop the Worker and ship the shell"
+        },
+        "voice_ai_ready_shell": {
+          "deltas": { "future_extensibility": 1, "ui_quality": 0 },
+          "reason": "A plain input can grow a mic later"
+        },
+        "rich_local_trend_charts": {
+          "deltas": { "future_extensibility": 1, "performance_speed": 0 },
+          "reason": "uPlot adds trends without much script weight"
+        }
+      }
+    },
+    {
+      "canonical_id": "ionic-react-pwa",
+      "name": "Ionic React PWA",
+      "category": "Mobile UI Kit",
+      "base_reference": {
+        "starter_name": "Ionic React blank starter",
+        "url_or_cmd": "https://github.com/ionic-team/ionic-framework",
+        "what_you_reuse": "ionic start with the React blank template gives ion-app, Material mode, and gesture modals before any meal UI."
+      },
+      "summary_one_liner": "Most native-feeling React kit, paid for with a heavy bundle.",
+      "bundle_size_est_kb": 180,
+      "setup_time_hours": 3,
+      "scores": {
+        "ui_quality": 9,
+        "performance_speed": 4,
+        "starter_reuse": 8,
+        "cloudflare_fit": 6,
+        "pwa_push_readiness": 7,
+        "mvp_velocity": 6,
+        "future_extensibility": 7
+      },
+      "pros": [
+        "Material mode feels like Android",
+        "Modals and swipe gestures included",
+        "Clear later path toward Capacitor"
+      ],
+      "cons": [
+        "Large JavaScript on budget phones",
+        "Plain static hosting, no CF starter",
+        "Toolkit tempts features past one card"
+      ],
+      "interaction_deltas": {
+        "native_bottom_sheets_gestures": {
+          "deltas": { "ui_quality": 1, "mvp_velocity": 0 },
+          "reason": "IonModal sheets are already in the kit"
+        },
+        "notification_inline_actions": {
+          "deltas": { "pwa_push_readiness": 1, "cloudflare_fit": 0 },
+          "reason": "Push is still custom beside Ionic PWA mode"
+        },
+        "zero_latency_offline_pwa": {
+          "deltas": { "performance_speed": -1, "starter_reuse": 0 },
+          "reason": "Precaching the large shell slows first load"
+        },
+        "zero_backend_infra_only": {
+          "deltas": { "cloudflare_fit": 1, "pwa_push_readiness": -3, "mvp_velocity": 1 },
+          "reason": "Static files deploy; the Worker was the extra"
+        },
+        "voice_ai_ready_shell": {
+          "deltas": { "future_extensibility": 1, "ui_quality": 0 },
+          "reason": "Ion input can host a future mic button"
+        },
+        "rich_local_trend_charts": {
+          "deltas": { "future_extensibility": 1, "performance_speed": -1 },
+          "reason": "Another library lands on an already heavy app"
+        }
+      }
+    },
+    {
+      "canonical_id": "framework7-pwa",
+      "name": "Framework7 PWA",
+      "category": "Mobile UI Kit",
+      "base_reference": {
+        "starter_name": "Framework7 CLI",
+        "url_or_cmd": "https://github.com/framework7io/framework7-cli",
+        "what_you_reuse": "framework7 create scaffolds a Material mobile shell with navbar, page, and sheet modal already wired."
+      },
+      "summary_one_liner": "Opinionated Android-like UI with more framework than this card needs.",
+      "bundle_size_est_kb": 120,
+      "setup_time_hours": 3.5,
+      "scores": {
+        "ui_quality": 8,
+        "performance_speed": 5,
+        "starter_reuse": 7,
+        "cloudflare_fit": 7,
+        "pwa_push_readiness": 7,
+        "mvp_velocity": 5,
+        "future_extensibility": 5
+      },
+      "pros": [
+        "Material theme and sheet modal",
+        "CLI can scaffold a PWA shell",
+        "Build output is static files"
+      ],
+      "cons": [
+        "Too much framework for one card",
+        "Smaller ecosystem than React kits",
+        "Weak place to hang later voice"
+      ],
+      "interaction_deltas": {
+        "native_bottom_sheets_gestures": {
+          "deltas": { "ui_quality": 1, "mvp_velocity": -1 },
+          "reason": "Sheet modal exists; the router still must be learned"
+        },
+        "notification_inline_actions": {
+          "deltas": { "pwa_push_readiness": 1, "cloudflare_fit": 0 },
+          "reason": "Action clicks need a custom service worker"
+        },
+        "zero_latency_offline_pwa": {
+          "deltas": { "performance_speed": -1, "starter_reuse": 0 },
+          "reason": "Offline cache helps, but the bundle stays large"
+        },
+        "zero_backend_infra_only": {
+          "deltas": { "cloudflare_fit": 1, "pwa_push_readiness": -3, "mvp_velocity": 2 },
+          "reason": "Skip push and the CLI shell is enough"
+        },
+        "voice_ai_ready_shell": {
+          "deltas": { "future_extensibility": 0, "mvp_velocity": -1 },
+          "reason": "A mic control fights the app model"
+        },
+        "rich_local_trend_charts": {
+          "deltas": { "future_extensibility": 1, "performance_speed": -1 },
+          "reason": "Charts arrive as yet another package"
+        }
+      }
+    },
+    {
+      "canonical_id": "vue-quasar-pwa",
+      "name": "Vue + Quasar PWA",
+      "category": "Vue/Nuxt",
+      "base_reference": {
+        "starter_name": "Quasar CLI",
+        "url_or_cmd": "pnpm create quasar@latest",
+        "what_you_reuse": "Choosing PWA mode emits the manifest, a Workbox service worker, and Material layout pieces such as QCard, QBtn, and a bottom sheet."
+      },
+      "summary_one_liner": "Batteries-included Material PWA, with a bundle that is hard to shrink.",
+      "bundle_size_est_kb": 140,
+      "setup_time_hours": 3,
+      "scores": {
+        "ui_quality": 8,
+        "performance_speed": 5,
+        "starter_reuse": 9,
+        "cloudflare_fit": 7,
+        "pwa_push_readiness": 8,
+        "mvp_velocity": 8,
+        "future_extensibility": 7
+      },
+      "pros": [
+        "PWA mode is a CLI choice",
+        "Material buttons and sheets included",
+        "Workbox config is generated for you"
+      ],
+      "cons": [
+        "Bundle is difficult to keep small",
+        "Quasar CSS ships even for one card",
+        "Push scheduling is not built in"
+      ],
+      "interaction_deltas": {
+        "native_bottom_sheets_gestures": {
+          "deltas": { "ui_quality": 1, "mvp_velocity": 0 },
+          "reason": "Bottom sheet component is already there"
+        },
+        "notification_inline_actions": {
+          "deltas": { "pwa_push_readiness": 1, "cloudflare_fit": 0 },
+          "reason": "Extend the generated worker with actions"
+        },
+        "zero_latency_offline_pwa": {
+          "deltas": { "performance_speed": 1, "starter_reuse": 1 },
+          "reason": "Workbox precache is generated for you"
+        },
+        "zero_backend_infra_only": {
+          "deltas": { "cloudflare_fit": 1, "pwa_push_readiness": -3, "mvp_velocity": 1 },
+          "reason": "The PWA shell deploys with no Worker"
+        },
+        "voice_ai_ready_shell": {
+          "deltas": { "future_extensibility": 1, "ui_quality": 0 },
+          "reason": "QInput can leave room for a mic"
+        },
+        "rich_local_trend_charts": {
+          "deltas": { "future_extensibility": 1, "performance_speed": -1 },
+          "reason": "Chart code adds to an already big app"
+        }
+      }
+    },
+    {
+      "canonical_id": "astro-cloudflare-pwa",
+      "name": "Astro islands + Cloudflare Workers",
+      "category": "Meta-Framework",
+      "base_reference": {
+        "starter_name": "Astro",
+        "url_or_cmd": "npm create astro@latest",
+        "what_you_reuse": "Static output deploys with Wrangler assets per the Cloudflare guide; one Preact island holds the check-in card."
+      },
+      "summary_one_liner": "Thin static shell on Workers; a stateful card fights islands.",
+      "bundle_size_est_kb": 28,
+      "setup_time_hours": 5,
+      "scores": {
+        "ui_quality": 5,
+        "performance_speed": 8,
+        "starter_reuse": 6,
+        "cloudflare_fit": 9,
+        "pwa_push_readiness": 6,
+        "mvp_velocity": 4,
+        "future_extensibility": 5
+      },
+      "pros": [
+        "Official Wrangler static asset deploy",
+        "Very little JavaScript by default",
+        "Page views do not burn Worker CPU"
+      ],
+      "cons": [
+        "Stateful card fights island boundaries",
+        "No mobile component kit included",
+        "Service worker setup is manual"
+      ],
+      "interaction_deltas": {
+        "native_bottom_sheets_gestures": {
+          "deltas": { "ui_quality": 1, "mvp_velocity": -2 },
+          "reason": "A gesture sheet must hydrate its own island"
+        },
+        "notification_inline_actions": {
+          "deltas": { "pwa_push_readiness": 1, "cloudflare_fit": 0 },
+          "reason": "Push handling stays outside the island tree"
+        },
+        "zero_latency_offline_pwa": {
+          "deltas": { "performance_speed": 1, "starter_reuse": 0 },
+          "reason": "Precached HTML opens with no server round trip"
+        },
+        "zero_backend_infra_only": {
+          "deltas": { "cloudflare_fit": 1, "pwa_push_readiness": -3, "mvp_velocity": 2 },
+          "reason": "Static Astro is the simple Cloudflare path"
+        },
+        "voice_ai_ready_shell": {
+          "deltas": { "future_extensibility": 1, "ui_quality": -1 },
+          "reason": "Mic capture needs a long-lived client island"
+        },
+        "rich_local_trend_charts": {
+          "deltas": { "future_extensibility": 1, "performance_speed": -1 },
+          "reason": "A chart island adds hydration weight"
+        }
+      }
+    },
+    {
+      "canonical_id": "hono-htmx-alpine-workers",
+      "name": "Hono + HTMX + Alpine on Workers",
+      "category": "Lightweight/Zero-Build",
+      "base_reference": {
+        "starter_name": "Hono cloudflare-workers template",
+        "url_or_cmd": "npm create hono@latest",
+        "what_you_reuse": "The cloudflare-workers template gives a Worker with routing, static assets, and a place for a scheduled handler."
+      },
+      "summary_one_liner": "Best single Worker for push, weakest native meal UI.",
+      "bundle_size_est_kb": 32,
+      "setup_time_hours": 4.5,
+      "scores": {
+        "ui_quality": 4,
+        "performance_speed": 9,
+        "starter_reuse": 5,
+        "cloudflare_fit": 10,
+        "pwa_push_readiness": 7,
+        "mvp_velocity": 5,
+        "future_extensibility": 4
+      },
+      "pros": [
+        "UI and cron share one Worker",
+        "KV or Durable Object sits beside routes",
+        "Client script stays very small"
+      ],
+      "cons": [
+        "You design every Android control",
+        "HTMX partials break offline logging",
+        "Poor structure for a later mic flow"
+      ],
+      "interaction_deltas": {
+        "native_bottom_sheets_gestures": {
+          "deltas": { "ui_quality": 1, "mvp_velocity": -2 },
+          "reason": "Alpine can fake a sheet, not real gestures"
+        },
+        "notification_inline_actions": {
+          "deltas": { "pwa_push_readiness": 1, "cloudflare_fit": 1 },
+          "reason": "Action posts straight back to this Worker"
+        },
+        "zero_latency_offline_pwa": {
+          "deltas": { "performance_speed": -1, "starter_reuse": -1 },
+          "reason": "HTMX partials assume the Worker is reachable"
+        },
+        "zero_backend_infra_only": {
+          "deltas": { "cloudflare_fit": -2, "pwa_push_readiness": -3, "mvp_velocity": 1 },
+          "reason": "Removing the Worker removes this stack's point"
+        },
+        "voice_ai_ready_shell": {
+          "deltas": { "future_extensibility": 1, "ui_quality": 0 },
+          "reason": "Alpine can hold a mic, not a parser"
+        },
+        "rich_local_trend_charts": {
+          "deltas": { "future_extensibility": 1, "performance_speed": -1 },
+          "reason": "A chart script is bolted onto the page"
+        }
+      }
+    },
+    {
+      "canonical_id": "nextjs-opennext-cloudflare",
+      "name": "Next.js on Workers (vinext / OpenNext)",
+      "category": "Meta-Framework",
+      "base_reference": {
+        "starter_name": "Cloudflare Next.js scaffold (vinext)",
+        "url_or_cmd": "npm create cloudflare@latest -- my-next-app --framework=next",
+        "what_you_reuse": "create-cloudflare scaffolds a Workers-ready Next app through vinext; OpenNext remains the path for an existing OpenNext app."
+      },
+      "summary_one_liner": "Familiar React on Workers, a poor fit for a throwaway POC.",
+      "bundle_size_est_kb": 160,
+      "setup_time_hours": 6,
+      "scores": {
+        "ui_quality": 7,
+        "performance_speed": 3,
+        "starter_reuse": 6,
+        "cloudflare_fit": 3,
+        "pwa_push_readiness": 4,
+        "mvp_velocity": 3,
+        "future_extensibility": 7
+      },
+      "pros": [
+        "shadcn and Vaul still work here",
+        "CLI scaffolds a Workers-ready Next app",
+        "Reasonable if the POC later grows"
+      ],
+      "cons": [
+        "Free plan 10ms CPU fights SSR",
+        "Service worker is awkward to add",
+        "vinext and OpenNext are both in flux"
+      ],
+      "interaction_deltas": {
+        "native_bottom_sheets_gestures": {
+          "deltas": { "ui_quality": 1, "mvp_velocity": -1 },
+          "reason": "Vaul works, but the adapter already slows you"
+        },
+        "notification_inline_actions": {
+          "deltas": { "pwa_push_readiness": 1, "cloudflare_fit": -1 },
+          "reason": "Push Worker beside SSR is a second runtime"
+        },
+        "zero_latency_offline_pwa": {
+          "deltas": { "performance_speed": -1, "starter_reuse": 0 },
+          "reason": "An SSR shell caches poorly as an offline app"
+        },
+        "zero_backend_infra_only": {
+          "deltas": { "cloudflare_fit": 2, "pwa_push_readiness": -3, "mvp_velocity": 2 },
+          "reason": "Static export dodges the Workers SSR tax"
+        },
+        "voice_ai_ready_shell": {
+          "deltas": { "future_extensibility": 1, "ui_quality": 0 },
+          "reason": "React input row can grow a mic later"
+        },
+        "rich_local_trend_charts": {
+          "deltas": { "future_extensibility": 1, "performance_speed": -1 },
+          "reason": "Charts add to an already heavy client"
+        }
+      }
+    }
+  ],
+  "mvp_tiers": [
+    {
+      "tier_id": "tier-1-half-day",
+      "name": "Local check-in card",
+      "effort_bucket": "Half-day (~3-5 hrs)",
+      "user_impact_score": 5,
+      "infra_simplicity_score": 10,
+      "push_strategy": "No background push. A banner can show only while the installed PWA stays open; Android freezing the page kills any client timer.",
+      "infra_and_accounts": [
+        "One Cloudflare account on the free plan",
+        "Workers Static Assets or Pages for the built files",
+        "No KV, Cron Trigger, Durable Object, or VAPID keys"
+      ],
+      "major_features": [
+        "Two to four editable eating windows, with breakfast, lunch, and dinner presets",
+        "One focused card with Ate, Snooze, and Skipped and no overdue styling",
+        "Optional note plus Just now, 30m ago, and 1h ago chips",
+        "IndexedDB log of window bounds, eatenAt, loggedAt, snoozeCount, note, and inputMethod",
+        "Installable offline shell with one-tap JSON and CSV export"
+      ],
+      "deferred_out_of_scope": [
+        "Any reminder after the app is backgrounded",
+        "Server-stored push subscription",
+        "Notification action buttons, charts, and a mic control"
+      ],
+      "recommended_for": "Use this to test the calm check-in before spending any time on push."
+    },
+    {
+      "tier_id": "tier-2-one-day",
+      "name": "Minute-cron Web Push",
+      "effort_bucket": "1 day (~6-10 hrs)",
+      "user_impact_score": 8,
+      "infra_simplicity_score": 7,
+      "push_strategy": "The installed PWA subscribes with a VAPID public key. A Worker Cron every minute reads KV and, when nextNudgeAt is due, sends one WebCrypto Web Push. The service worker calls showNotification. Meal logs stay in IndexedDB.",
+      "infra_and_accounts": [
+        "One Cloudflare account on the free plan",
+        "One Worker serving the PWA assets and the scheduled handler",
+        "One KV namespace for the subscription, window times, and nextNudgeAt",
+        "VAPID key pair in wrangler secrets, sent with a WebCrypto library such as @pushforge/builder",
+        "No Firebase project; post to the endpoint pushManager.subscribe already returned"
+      ],
+      "major_features": [
+        "Home Screen install so the nudge shows as the app, not as Chrome",
+        "Notification permission, including the Android 13+ app notification setting",
+        "One nudge when a window opens, deep-linked to that card",
+        "Snooze writes a new nextNudgeAt for a later cron minute",
+        "A missed window still accepts a calm retroactive log"
+      ],
+      "deferred_out_of_scope": [
+        "Durable Object alarms",
+        "Notification buttons that act without opening the app",
+        "Trend charts and a mic affordance"
+      ],
+      "recommended_for": "Default POC: the smallest setup that nudges a phone already in a pocket."
+    },
+    {
+      "tier_id": "tier-3-weekend",
+      "name": "Precise alarm and notification actions",
+      "effort_bucket": "Weekend (~2 days)",
+      "user_impact_score": 9,
+      "infra_simplicity_score": 6,
+      "push_strategy": "One SQLite Durable Object alarm fires at window start or snooze time and sends the same VAPID Web Push. Android shows two actions: Snooze and Skipped. Tap opens Ate. Snooze calls the Worker to setAlarm; Skipped is written to IndexedDB from the service worker.",
+      "infra_and_accounts": [
+        "One Cloudflare account on the free plan",
+        "One Worker",
+        "One SQLite Durable Object namespace holding the subscription and schedule only",
+        "VAPID secrets and a WebCrypto Web Push send",
+        "KV removed once the Durable Object owns the schedule"
+      ],
+      "major_features": [
+        "Alarm at window open and after each snooze, with no minute polling",
+        "Notification actions for Snooze and Skipped; the tap opens the Ate card",
+        "Skip and snooze update local trend fields while the UI stays closed",
+        "Once-per-window-per-day guard so nudges do not stack",
+        "Catch-up card stays neutral when opened hours later"
+      ],
+      "deferred_out_of_scope": [
+        "Trend charts",
+        "Mic button and any voice parsing",
+        "Accounts or multi-device sync"
+      ],
+      "recommended_for": "Use this once the cron nudge feels right and snooze should fire without polling."
+    },
+    {
+      "tier_id": "tier-4-trend-voice-shell",
+      "name": "Trend timeline and voice-ready shell",
+      "effort_bucket": "3-4 days",
+      "user_impact_score": 9,
+      "infra_simplicity_score": 6,
+      "push_strategy": "Same Durable Object alarm and VAPID Web Push as the weekend tier. No new delivery service.",
+      "infra_and_accounts": [
+        "Same Cloudflare account, one Worker, one Durable Object, and VAPID secrets",
+        "No meal-log database",
+        "No speech or LLM provider account"
+      ],
+      "major_features": [
+        "Daily timeline of eaten, skipped, and snooze counts",
+        "Local chart of each window against actual eatenAt",
+        "JSON and CSV export of the full trend-ready log",
+        "Mic button reserved beside the text field while inputMethod stays text",
+        "Card layout and schema left ready for a later parser"
+      ],
+      "deferred_out_of_scope": [
+        "Real speech-to-text or meal-note parsing",
+        "Automatic window shifts computed from trends",
+        "Accounts, cloud sync, and a Kotlin wrapper"
+      ],
+      "recommended_for": "Use this when the daily nudge already fits and you want seams for trends and voice."
+    }
+  ]
+}

@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Meal Nudge — Claude vs. Grok 4.7 Visualizer</title>
+<style>
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;padding:0;font-family:var(--font-sans,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif);color:var(--foreground,#e5e7eb);font-size:13px;line-height:1.42}
+.app{width:100%;display:flex;flex-direction:column;gap:10px}
+.card{background:var(--card,#18181b);border:1px solid var(--border,#27272a);border-radius:var(--radius,10px);padding:16px}
+.card-sm{background:var(--card,#18181b);border:1px solid var(--border,#27272a);border-radius:var(--radius,10px);padding:12px 14px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.kpi{background:var(--card,#18181b);border:1px solid var(--border,#27272a);border-radius:var(--radius,10px);padding:10px 12px;min-width:0}
+.kl{font-size:10.5px;color:var(--muted-foreground,#a1a1aa);text-transform:uppercase;letter-spacing:.04em;margin-bottom:2px}
+.kv{font-size:14.5px;font-weight:700;color:var(--foreground,#f4f4f5);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ks{font-size:11px;color:var(--muted-foreground,#a1a1aa);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--border,#27272a);padding-bottom:8px}
+.tbtn{background:var(--secondary,#27272a);color:var(--secondary-foreground,#d4d4d8);border:1px solid var(--border,#3f3f46);border-radius:var(--radius,8px);padding:6px 12px;font-size:12px;font-weight:600;cursor:pointer}
+.tbtn.on{background:var(--primary,#6366f1);color:var(--primary-foreground,#fff);border-color:var(--primary,#6366f1)}
+.tp{display:none}.tp.on{display:flex;flex-direction:column;gap:10px}
+.sh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px;flex-wrap:wrap}
+.st{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted-foreground,#a1a1aa)}
+.hint{font-size:11px;color:var(--muted-foreground,#a1a1aa)}
+.pills{display:flex;flex-wrap:wrap;gap:6px}
+.pill{display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border-radius:999px;border:1px solid var(--border,#3f3f46);background:var(--secondary,#27272a);color:var(--secondary-foreground,#d4d4d8);font-size:11.5px;font-weight:500;cursor:pointer;user-select:none}
+.pill.on{background:var(--accent-surface,rgba(99,102,241,.18));border-color:var(--primary,#6366f1);color:var(--foreground,#fff);font-weight:600}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--muted-foreground,#71717a)}
+.pill.on .dot{background:var(--primary,#6366f1)}
+.crow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;margin-top:9px;padding-top:9px;border-top:1px solid var(--border,#27272a)}
+.seg{display:inline-flex;background:var(--muted,#27272a);border-radius:7px;padding:2px;border:1px solid var(--border,#3f3f46)}
+.sb{background:transparent;border:none;color:var(--muted-foreground,#a1a1aa);padding:3px 8px;font-size:11px;font-weight:600;border-radius:5px;cursor:pointer}
+.sb.on{background:var(--card,#18181b);color:var(--foreground,#f4f4f5)}
+.mb{background:transparent;border:1px solid var(--border,#3f3f46);color:var(--muted-foreground,#a1a1aa);border-radius:6px;padding:3px 7px;font-size:11px;font-weight:600;cursor:pointer}
+.mb.on,.mb:hover{border-color:var(--primary,#6366f1);color:var(--foreground,#f4f4f5)}
+.wpan{display:none;margin-top:9px;padding-top:9px;border-top:1px dashed var(--border,#3f3f46);grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:7px 12px}
+.wpan.on{display:grid}
+.wi{display:flex;flex-direction:column;gap:2px}
+.wh{display:flex;justify-content:space-between;font-size:11px;color:var(--muted-foreground,#a1a1aa)}
+.wi input{width:100%;accent-color:var(--primary,#6366f1);height:4px;cursor:pointer}
+.leg{display:flex;flex-wrap:wrap;gap:10px;font-size:11px;color:var(--muted-foreground,#a1a1aa)}
+.li{display:inline-flex;align-items:center;gap:4px}
+.sw{width:8px;height:8px;border-radius:50%;display:inline-block}
+.swc{background:var(--chart-1,#60a5fa)}.swg{background:var(--chart-2,#f59e0b)}.swe{background:var(--success,#22c55e)}
+.tw{width:100%;overflow-x:auto}
+table.mx{width:100%;border-collapse:collapse;table-layout:fixed;min-width:650px}
+table.mx th{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.03em;color:var(--muted-foreground,#a1a1aa);padding:6px 2px;text-align:center;border-bottom:1px solid var(--border,#27272a)}
+th.cr{width:30px}th.co{width:194px;text-align:left;padding-left:4px}th.cf{width:50px}th.ct{width:82px;text-align:right;padding-right:4px}
+tr.or{border-bottom:1px solid var(--border,#27272a);cursor:pointer}
+tr.or:hover{background:var(--secondary,rgba(255,255,255,.03))}
+tr.or.ex{background:var(--accent-surface,rgba(99,102,241,.08))}
+tr.or td{padding:7px 2px;vertical-align:middle;text-align:center}
+tr.or td.to{text-align:left;padding-left:4px}
+tr.or td.tt{text-align:right;padding-right:4px}
+.rn{font-weight:700;font-size:12px}.rm{display:block;font-size:9.5px;font-weight:700;line-height:1}
+.mu{color:var(--success,#22c55e)}.md{color:var(--destructive,#ef4444)}
+.oname{font-weight:600;font-size:11.5px;line-height:1.25}
+.ometa{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-top:2px}
+.bg{display:inline-flex;align-items:center;padding:1px 5px;border-radius:4px;font-size:9.5px;font-weight:600;line-height:1.3}
+.bb{background:var(--secondary,#27272a);color:var(--foreground,#e4e4e7);border:1px solid var(--border,#3f3f46)}
+.bc{background:color-mix(in srgb,var(--chart-1,#60a5fa) 18%,transparent);color:var(--chart-1,#60a5fa)}
+.bgk{background:color-mix(in srgb,var(--chart-2,#f59e0b) 18%,transparent);color:var(--chart-2,#f59e0b)}
+.kb{color:var(--muted-foreground,#a1a1aa);font-family:var(--font-mono,monospace);font-size:9.5px}
+.sc{display:inline-flex;flex-direction:column;align-items:center;gap:2px}
+.su{display:inline-flex;align-items:center;justify-content:center;min-width:26px;padding:2px 5px;border-radius:5px;font-weight:700;font-size:11.5px;font-variant-numeric:tabular-nums}
+.shi{background:color-mix(in srgb,var(--success,#22c55e) 18%,transparent);color:var(--success,#22c55e)}
+.smi{background:color-mix(in srgb,var(--chart-3,#a78bfa) 14%,transparent);color:var(--foreground,#e4e4e7)}
+.slo{background:color-mix(in srgb,var(--destructive,#ef4444) 16%,transparent);color:var(--destructive,#f87171)}
+.sp{display:inline-flex;align-items:center;gap:2px;font-size:10.5px;font-weight:700;font-variant-numeric:tabular-nums;background:var(--muted,rgba(255,255,255,.04));border:1px solid var(--border,#3f3f46);border-radius:5px;padding:2px 4px}
+.scc{color:var(--chart-1,#60a5fa)}.scg{color:var(--chart-2,#f59e0b)}.sep{color:var(--muted-foreground,#71717a);font-weight:400}
+.dt{font-size:9px;font-weight:700;line-height:1;padding:1px 3px;border-radius:3px;font-variant-numeric:tabular-nums}
+.dp{background:color-mix(in srgb,var(--success,#22c55e) 22%,transparent);color:var(--success,#22c55e)}
+.dn{background:color-mix(in srgb,var(--destructive,#ef4444) 22%,transparent);color:var(--destructive,#f87171)}
+.tn{font-size:13.5px;font-weight:800;font-variant-numeric:tabular-nums}
+.tbg{width:100%;height:5px;background:var(--muted,#27272a);border-radius:99px;overflow:hidden;margin-top:2px}
+.tfl{height:100%;background:var(--primary,#6366f1);border-radius:99px}
+.tsp{font-size:9.5px;font-variant-numeric:tabular-nums;margin-top:2px;color:var(--muted-foreground,#a1a1aa)}
+tr.dr{display:none}tr.dr.on{display:table-row}
+tr.dr td{padding:0 4px 10px 4px;border-bottom:1px solid var(--border,#27272a);background:var(--accent-surface,rgba(99,102,241,.05))}
+.dbx{display:grid;grid-template-columns:1.15fr 1fr;gap:10px;padding-top:8px;text-align:left}
+.dbl{background:var(--card,#18181b);border:1px solid var(--border,#27272a);border-radius:var(--radius,8px);padding:10px 12px}
+.dtl{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--muted-foreground,#a1a1aa);margin-bottom:5px}
+.cdl{font-family:var(--font-mono,monospace);font-size:10.5px;background:var(--code-background,#09090b);border:1px solid var(--border,#27272a);padding:4px 6px;border-radius:5px;word-break:break-all;margin:3px 0 5px 0}
+.cl{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.pc{font-size:10.5px;padding:2px 6px;border-radius:5px;background:color-mix(in srgb,var(--success,#22c55e) 12%,transparent);border:1px solid color-mix(in srgb,var(--success,#22c55e) 30%,transparent)}
+.cc{font-size:10.5px;padding:2px 6px;border-radius:5px;background:color-mix(in srgb,var(--destructive,#ef4444) 12%,transparent);border:1px solid color-mix(in srgb,var(--destructive,#ef4444) 30%,transparent)}
+.dnr{font-size:11px;padding:3px 0;border-bottom:1px dashed var(--border,#27272a)}.dnr:last-child{border-bottom:none}
+.plc{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:8px}
+.psel{background:var(--secondary,#27272a);color:var(--foreground,#f4f4f5);border:1px solid var(--border,#3f3f46);border-radius:6px;padding:3px 7px;font-size:11.5px;font-weight:600}
+.cbox{width:100%;height:310px}
+.dg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.dc{background:var(--secondary,#27272a);border:1px solid var(--border,#3f3f46);border-radius:var(--radius,8px);padding:8px 10px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.warn{background:var(--warning-surface,rgba(245,158,11,.12));border:1px solid color-mix(in srgb,var(--warning,#f59e0b) 40%,transparent);border-radius:var(--radius,10px);padding:12px 14px}
+.wt{font-size:11.5px;font-weight:700;color:var(--warning,#f59e0b);margin-bottom:4px;text-transform:uppercase;letter-spacing:.04em}
+.ts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.tc{background:var(--card,#18181b);border:1px solid var(--border,#27272a);border-radius:var(--radius,10px);padding:10px;cursor:pointer;display:flex;flex-direction:column;gap:5px}
+.tc.on,.tc:hover{border-color:var(--primary,#6366f1)}
+.tc.on{background:var(--accent-surface,rgba(99,102,241,.12))}
+.te{font-size:10.5px;font-weight:700;color:var(--primary,#6366f1)}
+.trc{font-size:9.5px;font-weight:700;color:var(--success,#22c55e)}
+.tnm{font-size:12px;font-weight:700;line-height:1.25}
+.gr{display:flex;flex-direction:column;gap:2px}
+.gh{display:flex;justify-content:space-between;font-size:10px;color:var(--muted-foreground,#a1a1aa)}
+.gb{width:100%;height:5px;background:var(--muted,#27272a);border-radius:99px;overflow:hidden}
+.gfi{height:100%;background:var(--chart-1,#60a5fa)}.gfs{height:100%;background:var(--success,#22c55e)}
+.tdg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ul{margin:4px 0 0 0;padding-left:16px;display:flex;flex-direction:column;gap:3px;font-size:11.5px}
+@media(max-width:600px){.kpis,.ts{grid-template-columns:repeat(2,minmax(0,1fr))}.dbx,.tdg,.dg{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="kpis">
+    <div class="kpi"><div class="kl">Union Evaluated</div><div class="kv">12 Options</div><div class="ks">8 shared · 2 Claude · 2 Grok</div></div>
+    <div class="kpi"><div class="kl">Current #1 Pick</div><div class="kv" id="k-top">—</div><div class="ks" id="k-sc">—</div></div>
+    <div class="kpi"><div class="kl">Agent Agreement</div><div class="kv" id="k-ag">—</div><div class="ks" id="k-as">—</div></div>
+    <div class="kpi"><div class="kl">Both Recommend</div><div class="kv">Tier 2 (~1 day)</div><div class="ks">1 CF Worker + Local IndexedDB</div></div>
+  </div>
+  <div class="tabs">
+    <button class="tbtn on" data-t="sb">Scoreboard &amp; Interactions</button>
+    <button class="tbtn" data-t="pl">Trade-off Plot &amp; Gaps</button>
+    <button class="tbtn" data-t="tr">MVP Tiers (4 Levels)</button>
+  </div>
+  <div class="tp on" id="tp-sb">
+    <div class="card-sm">
+      <div class="sh"><span class="st">Toggle Desired Interactions — Watch Factor Scores &amp; Ranks Shift Live</span><button class="mb" id="rst">Reset Toggles</button></div>
+      <div class="pills" id="ipills"></div>
+      <div class="crow">
+        <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">
+          <div class="seg" id="lg"><button class="sb on" data-l="all">Consensus</button><button class="sb" data-l="c">Claude</button><button class="sb" data-l="g">Grok 4.7</button></div>
+          <div class="seg" id="fg"><button class="sb on" data-f="all">All (12)</button><button class="sb" data-f="b">Shared (8)</button><button class="sb" data-f="u">Unique (4)</button></div>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:4px;align-items:center">
+          <button class="mb on" data-p="bal">Balanced</button><button class="mb" data-p="nat">Native UI</button><button class="mb" data-p="fst">Fastest Ship</button><button class="mb" data-p="spd">Max Speed</button><button class="mb" id="wbtn">Weights ▾</button>
+        </div>
+      </div>
+      <div class="wpan" id="wpan"></div>
+    </div>
+    <div class="card-sm">
+      <div class="sh" style="margin-bottom:5px">
+        <div class="leg"><span class="li"><span class="sw swe"></span>Single score = Agree</span><span class="li"><span class="sw swc"></span>C = Claude</span><span class="li"><span class="sw swg"></span>G = Grok 4.7</span></div>
+        <span class="hint">Click any row for starter repo &amp; delta notes</span>
+      </div>
+      <div class="tw"><table class="mx"><thead><tr>
+        <th class="cr">#</th><th class="co">Option (Union)</th><th class="cf">UI</th><th class="cf">Speed</th><th class="cf">Reuse</th><th class="cf">CF Fit</th><th class="cf">Push</th><th class="cf">MVP</th><th class="cf">Ext</th><th class="ct">Total</th>
+      </tr></thead><tbody id="mb"></tbody></table></div>
+    </div>
+  </div>
+  <div class="tp" id="tp-pl">
+    <div class="card">
+      <div class="plc">
+        <span class="st">Trade-off Quadrant</span>
+        <label class="hint">X: <select class="psel" id="px"></select></label>
+        <label class="hint">Y: <select class="psel" id="py"></select></label>
+        <span class="hint" style="margin-left:auto">Dashed line = Claude ↔ Grok gap</span>
+      </div>
+      <div class="cbox" id="sbox"></div>
+      <div id="sfoc" class="hint" style="margin-top:6px;min-height:18px">Hover or click any option bubble to inspect exact Claude vs. Grok coordinates.</div>
+    </div>
+    <div class="card">
+      <div class="sh"><span class="st">Biggest Agent Disagreements (Shared Options)</span><span class="hint">Gaps ≥ 2 points</span></div>
+      <div class="dg" id="dg"></div>
+    </div>
+  </div>
+  <div class="tp" id="tp-tr">
+    <div class="warn">
+      <div class="wt">Android Web Push Reality Check (100% Consensus)</div>
+      <div style="font-size:12px">Chrome removed Notification Triggers and kills background PWA timers. Reliable self-contained Android nudges (<strong>no Telegram/ntfy, no Firebase</strong>) need one tiny Cloudflare Worker storing <em>only</em> your push subscription + eating windows and sending WebCrypto VAPID pushes via Cron or Durable Object alarm. <strong>Meal logs stay 100% local in phone IndexedDB.</strong></div>
+    </div>
+    <div class="ts" id="ts"></div>
+    <div class="card" id="td"></div>
+  </div>
+</div>
+<script>
+const D={"options":[{"id":"vite-react-konsta-pwa","name":"Vite + React + Konsta UI (Material) + vite-plugin-pwa","cat":"Mobile UI Kit","src":"b","c":{"s":[9,8,8,9,8,9,8],"kb":75,"h":1.5,"b":["Konsta UI (Tailwind mobile components) + vite-plugin-pwa React template","https://github.com/konstaui/konsta + npm create @vite-pwa/pwa@latest (template: react-ts)","Material You sheets, list items, segmented chips, toolbars and an SW/manifest scaffold come ready-made."],"p":["Material Design 3 look out of the box","Built-in sheets, dialogs, toasts and chips","Plain Tailwind keeps customization trivial","Static build deploys to Workers Assets"],"n":["Smaller community than shadcn or Ionic","No router or navigation stack included","Sheet gestures are less physical than Vaul"],"d":[[{"0":1},"Sheet component built-in; swipe physics need a small addition"],[{"4":1},"injectManifest SW handles action clicks independent of UI kit"],[{"1":1,"2":1},"Workbox precache from vite-plugin-pwa makes shell instant offline"],[{"3":1,"4":-3,"5":2},"Without worker, nudges only fire while app open"],[{"6":1},"Mic button slots beside input; React AI SDKs abundant"],[{"1":-1,"6":1},"Recharts or uPlot lazy-loaded adds weight to history route"]]},"g":{"s":[9,7,7,8,8,8,8],"kb":70,"h":3,"b":["Konsta UI","https://github.com/konstaui/konsta","Material Page, Navbar, Button, Sheet, and List on top of a Vite React app, so the Android chrome is composed rather than drawn."],"p":["Material components match Android Chrome","Sheets, navbar, and safe areas included","Static asset deploy stays on free tier"],"n":["No single official PWA starter","React is heavier than Preact","Push sender is a second deploy"],"d":[[{"0":1,"5":-1},"Konsta Sheet exists; extra gesture polish costs time"],[{"4":1},"Actions live in the service worker, not React"],[{"1":1},"vite-plugin-pwa precaches the app shell"],[{"3":1,"4":-3,"5":2},"Pages-only ship skips the push Worker"],[{"6":1},"Mic button fits beside the React field"],[{"1":-1,"6":1},"A React chart library adds visible weight"]]}},{"id":"vite-react-shadcn-pwa","name":"Vite + React + Tailwind/shadcn + Vaul drawer + vite-plugin-pwa","cat":"React SPA","src":"b","c":{"s":[8,8,9,9,8,8,9],"kb":85,"h":1.5,"b":["shadcn/ui Vite install + Vaul drawer + vite-plugin-pwa","npm create vite@latest meal-nudge -- --template react-ts && npx shadcn@latest init && npx shadcn@latest add drawer button input toggle-group","Accessible primitives, a gesture-driven bottom drawer (Vaul) and theming come out of one CLI."],"p":["Huge ecosystem and LLM-friendly code generation","Vaul drawer gives native-feeling swipe sheets","Own the component code, no lock-in","Easy path to charts and AI SDKs"],"n":["Looks web-ish without Material tuning","More assembly than a full mobile kit","Radix adds some bundle weight"],"d":[[{"0":2},"Vaul drawer is drop-in with snap points and drag-dismiss"],[{"4":1},"Custom injectManifest SW handles Ate/Snooze actions"],[{"1":1,"2":1},"vite-plugin-pwa precache and Dexie give instant offline loads"],[{"3":1,"4":-3,"5":2},"Client-only timers die when Android backgrounds the PWA"],[{"6":2},"Best AI SDK and Web Speech ecosystem support in React"],[{"1":-1,"6":1},"shadcn charts (Recharts) are ready but heavy-ish"]]},"g":{"s":[7,6,9,8,8,8,9],"kb":95,"h":2.5,"b":["shadcn/ui Vite template","pnpm dlx shadcn@latest init -t vite","Scaffolds Vite, Tailwind, and copy-in Card, Button, and the Vaul-based Drawer instead of starting a design system."],"p":["Vite project scaffolded by the CLI","Vaul drawer comes from the registry","Strongest path for later voice UI"],"n":["Desktop look until you restyle it","Radix primitives add script weight","Thumb zones need a mobile pass"],"d":[[{"0":1,"5":-1},"Vaul drawer helps; thumb gestures still need tuning"],[{"4":1},"Click handler opens the check-in route"],[{"1":1},"Workbox precache makes repeat opens instant"],[{"3":1,"4":-3,"5":2},"Static Vite assets are the happy path"],[{"6":1},"Input row can reserve a mic slot"],[{"1":-1,"6":1},"Chart components pull in extra JavaScript"]]}},{"id":"sveltekit-cloudflare-pwa","name":"SvelteKit (SPA mode) + adapter-cloudflare + @vite-pwa/sveltekit","cat":"Svelte/SvelteKit","src":"b","c":{"s":[7,9,7,10,8,8,8],"kb":40,"h":2,"b":["Cloudflare C3 SvelteKit template + @vite-pwa/sveltekit","npm create cloudflare@latest meal-nudge -- --framework=svelte (then add https://github.com/vite-pwa/sveltekit)","Routing, Cloudflare adapter and wrangler config, plus a PWA plugin, all wired up together."],"p":["Smallest bundles among full frameworks","First-class Cloudflare adapter via C3","+server.ts routes can hold push API","Svelte transitions make calm animations easy"],"n":["Cron handler needs separate Worker export","Fewer polished mobile component kits","SSR features unused for local-only app"],"d":[[{"0":1,"5":-1},"No Vaul equivalent; hand-roll or use Konsta Svelte"],[{"4":1},"src/service-worker.ts handles notificationclick actions natively"],[{"1":1},"Tiny precached shell; prerender all routes as SPA"],[{"4":-3,"5":1},"Loses its key advantage of a co-located push endpoint"],[{"6":1},"Web Speech or Workers AI route integrates cleanly"],[{"1":-1,"6":1},"LayerChart or uPlot work well; small cost"]]},"g":{"s":[6,9,7,9,8,7,8],"kb":35,"h":3.5,"b":["SvelteKit","npx sv create","Official Workers adapter via npx sv add sveltekit-adapter, plus @vite-pwa/sveltekit for the manifest and service worker."],"p":["Official adapter deploys to Workers","Compiled UI stays small on device","Konsta Svelte can be added later"],"n":["Starter has no Material components","Durable Object exports are unsupported","Cron fits better in a sibling Worker"],"d":[[{"0":1,"5":-1},"Konsta Svelte sheet is a separate add-on"],[{"3":-1,"4":1},"Reschedule cannot live inside the SvelteKit worker"],[{"1":1},"Plugin precaches routes for an instant reopen"],[{"3":1,"4":-3,"5":1},"Static adapter mode skips the push Worker"],[{"6":1},"Svelte input can reserve a mic control"],[{"6":1},"A small Svelte chart stays cheap to add"]]}},{"id":"preact-vite-pwa","name":"Preact + Vite + Tailwind + vite-plugin-pwa","cat":"Solid/Preact","src":"b","c":{"s":[6,10,6,9,8,7,7],"kb":25,"h":1.5,"b":["create-preact (Vite-based official scaffolder) + vite-plugin-pwa","npm init preact (https://github.com/preactjs/create-preact)","Vite config, router, a TypeScript setup and a React-compatible API at a fraction of the size."],"p":["Tiny runtime, instant startup","Signals give simple reactive local state","preact/compat unlocks most React libraries","Static deploy to Workers Assets"],"n":["No mobile UI kit; build components yourself","Compat edge cases with Radix and Vaul","Smaller ecosystem for AI widgets"],"d":[[{"0":1,"5":-2},"Hand-roll sheet gestures or fight compat quirks"],[{"4":1},"Framework-agnostic SW; same code as React options"],[{},"Already near-instant; precache adds little extra"],[{"3":1,"4":-3,"5":2},"Static only; reminders limited to app-open state"],[{"6":1},"Web Speech API is framework-agnostic; easy mic hook"],[{"1":-2,"6":1},"Chart libs dwarf the tiny base bundle"]]},"g":{"s":[5,10,8,8,9,6,6],"kb":22,"h":4,"b":["create-pwa preact-ts","npm create @vite-pwa/pwa@latest","The preact-ts template generates Vite, TypeScript, the web manifest, and a registered service worker."],"p":["PWA template already wires the worker","Smallest interactive bundle in this set","Static files suit the free plan"],"n":["No Material kit ships with it","Native feel means custom CSS","Partial compatibility with React libraries"],"d":[[{"0":1,"5":-2},"No sheet primitive; gestures are hand-built"],[{"4":1},"Service worker slot already exists in the template"],[{"1":1,"2":1},"Precache config ships inside the template"],[{"3":1,"4":-3,"5":2},"Drop the Worker and ship the shell"],[{"6":1},"A plain input can grow a mic later"],[{"6":1},"uPlot adds trends without much script weight"]]}},{"id":"ionic-react-pwa","name":"Ionic React (Material mode) + Capacitor-ready PWA","cat":"Mobile UI Kit","src":"b","c":{"s":[9,5,9,7,6,7,8],"kb":220,"h":2,"b":["Ionic React tabs starter (Vite)","npm i -g @ionic/cli && ionic start meal-nudge tabs --type=react","Full native shell: stack navigation, modal sheets, gestures, pickers, and a path to Capacitor for a later APK."],"p":["Platform-adaptive Material components and transitions","ion-modal sheet breakpoints built in","Datetime picker suits window editing","Capacitor path toward native Android later"],"n":["Heavy web components hurt cold start","Starter ships no PWA service worker","Ionic push docs push Capacitor/FCM, not Web Push"],"d":[[{"0":1,"5":1},"ion-modal breakpoints give native sheets for free"],[{"4":1},"Must add custom Workbox SW; Ionic adds nothing here"],[{"1":1,"2":-1},"Precache helps but large bundle; manual PWA wiring"],[{"3":1,"4":-3,"5":1},"In-app reminders only; native feel without real nudges"],[{"6":2},"Capacitor speech plugins available when going native"],[{"1":-1,"6":1},"React chart libs work; adds to already-heavy bundle"]]},"g":{"s":[9,4,8,6,7,6,7],"kb":180,"h":3,"b":["Ionic React blank starter","https://github.com/ionic-team/ionic-framework","ionic start with the React blank template gives ion-app, Material mode, and gesture modals before any meal UI."],"p":["Material mode feels like Android","Modals and swipe gestures included","Clear later path toward Capacitor"],"n":["Large JavaScript on budget phones","Plain static hosting, no CF starter","Toolkit tempts features past one card"],"d":[[{"0":1},"IonModal sheets are already in the kit"],[{"4":1},"Push is still custom beside Ionic PWA mode"],[{"1":-1},"Precaching the large shell slows first load"],[{"3":1,"4":-3,"5":1},"Static files deploy; the Worker was the extra"],[{"6":1},"Ion input can host a future mic button"],[{"1":-1,"6":1},"Another library lands on an already heavy app"]]}},{"id":"framework7-pwa","name":"Framework7 (Material theme) PWA","cat":"Mobile UI Kit","src":"b","c":{"s":[9,6,9,8,7,8,6],"kb":160,"h":1.5,"b":["Framework7 CLI PWA template (React, Vue, Svelte or core)","npx framework7-cli create (https://github.com/framework7io/framework7)","Full-app native shell: views/router, sheet modals, swipe-to-close, a service worker and a manifest generated by the CLI."],"p":["Very convincing Material Android look","Swipeable sheet modals and pickers included","CLI generates PWA manifest and SW","Works with React, Vue or Svelte"],"n":["Opinionated router fights framework routers","Smaller, slower-moving community","Generated SW needs rework for push"],"d":[[{"0":1,"5":1},"Sheet modal with swipeToClose and swipeToStep built-in"],[{"4":1},"Extend generated SW with push and notificationclick handlers"],[{"1":1,"2":1},"CLI Workbox setup precaches app shell"],[{"3":1,"4":-3,"5":2},"Pure static PWA; reminders only while open"],[{},"Possible but fewer AI integration examples"],[{"1":-1,"6":1},"Basic built-in charts; richer needs external lib"]]},"g":{"s":[8,5,7,7,7,5,5],"kb":120,"h":3.5,"b":["Framework7 CLI","https://github.com/framework7io/framework7-cli","framework7 create scaffolds a Material mobile shell with navbar, page, and sheet modal already wired."],"p":["Material theme and sheet modal","CLI can scaffold a PWA shell","Build output is static files"],"n":["Too much framework for one card","Smaller ecosystem than React kits","Weak place to hang later voice"],"d":[[{"0":1,"5":-1},"Sheet modal exists; the router still must be learned"],[{"4":1},"Action clicks need a custom service worker"],[{"1":-1},"Offline cache helps, but the bundle stays large"],[{"3":1,"4":-3,"5":2},"Skip push and the CLI shell is enough"],[{"5":-1},"A mic control fights the app model"],[{"1":-1,"6":1},"Charts arrive as yet another package"]]}},{"id":"vue-quasar-pwa","name":"Vue 3 + Quasar (PWA mode, InjectManifest)","cat":"Vue/Nuxt","src":"b","c":{"s":[8,7,9,8,8,8,7],"kb":140,"h":2,"b":["Quasar CLI project with PWA mode","npm init quasar@latest && quasar mode add pwa","Material components, bottom sheets, a time picker, touch-swipe directives and a Workbox InjectManifest service worker."],"p":["PWA mode is a single CLI command","QTime and QBottomSheet fit the PRD","Material design with Android feel","Tree-shaken components keep size moderate"],"n":["Quasar CLI conventions add learning curve","Heavier than Svelte or Preact","Less AI-codegen training data than React"],"d":[[{"0":1},"QDialog bottom position + v-touch-swipe covers it"],[{"4":1},"InjectManifest custom-service-worker.js handles actions cleanly"],[{"1":1,"2":1},"PWA mode precaches with Workbox by default"],[{"3":1,"4":-3,"5":2},"Static SPA only; no scheduled push"],[{"6":1},"Vue composables wrap Web Speech easily"],[{"1":-1,"6":1},"vue-echarts or Chart.js; moderate weight"]]},"g":{"s":[8,5,9,7,8,8,7],"kb":140,"h":3,"b":["Quasar CLI","pnpm create quasar@latest","Choosing PWA mode emits the manifest, a Workbox service worker, and Material layout pieces such as QCard, QBtn, and a bottom sheet."],"p":["PWA mode is a CLI choice","Material buttons and sheets included","Workbox config is generated for you"],"n":["Bundle is difficult to keep small","Quasar CSS ships even for one card","Push scheduling is not built in"],"d":[[{"0":1},"Bottom sheet component is already there"],[{"4":1},"Extend the generated worker with actions"],[{"1":1,"2":1},"Workbox precache is generated for you"],[{"3":1,"4":-3,"5":1},"The PWA shell deploys with no Worker"],[{"6":1},"QInput can leave room for a mic"],[{"1":-1,"6":1},"Chart code adds to an already big app"]]}},{"id":"solid-vite-pwa","name":"SolidJS + Vite + Tailwind + vite-plugin-pwa","cat":"Solid/Preact","src":"c","c":{"s":[6,10,5,9,8,6,7],"kb":30,"h":2,"b":["Solid official Vite templates + vite-plugin-pwa","npx degit solidjs/templates/ts-tailwindcss meal-nudge (https://github.com/solidjs/templates)","A Vite + TS + Tailwind base with fine-grained reactivity; the PWA plugin adds the SW and manifest."],"p":["Fastest reactive runtime, tiny bundle","JSX familiar to React developers","Kobalte/Corvu offer accessible primitives","Static deploy to Workers Assets"],"n":["No native-feeling mobile UI kit","Reactivity gotchas versus React habits","Smaller ecosystem for charts and AI"],"d":[[{"0":1,"5":-1},"Corvu drawer exists but less mature than Vaul"],[{"4":1},"Same framework-agnostic injectManifest SW"],[{},"Already instant; precache is standard plugin config"],[{"3":1,"4":-3,"5":2},"Static only; reminders need app open"],[{},"Doable, but fewer ready-made AI components"],[{"1":-1,"6":1},"uPlot or Chart.js via wrappers; light cost"]]},"g":null},{"id":"hono-htmx-alpine-workers","name":"Single Hono Worker (push API + cron) + Static Assets + Alpine.js UI","cat":"Lightweight/Zero-Build","src":"b","c":{"s":[5,9,5,10,9,7,5],"kb":20,"h":1.5,"b":["create-hono cloudflare-workers template + Workers Static Assets","npm create hono@latest meal-nudge (choose cloudflare-workers template)","One wrangler project holding the static PWA, the subscribe API, the scheduled() cron handler and KV/DO bindings."],"p":["One deploy covers UI, API, cron","Push backend is first-class, not bolted on","Tiny client, no framework build","Free tier covers everything easily"],"n":["HTMX server-rendering conflicts with local-only data","No component kit; hand-styled UI","Alpine state gets messy as features grow"],"d":[[{"0":1,"5":-2},"Hand-built CSS sheet and touch handling needed"],[{"3":1,"4":1},"Snooze endpoint and DO alarm in same Worker"],[{"2":-1},"Must hand-write SW precache without Workbox plugin"],[{"3":-1,"4":-3,"5":1},"Defeats its purpose; worker is the core value"],[{"6":1},"Workers AI Whisper route trivially addable later"],[{"1":-1,"6":1},"Chart.js via CDN works but unstructured"]]},"g":{"s":[4,9,5,10,7,5,4],"kb":32,"h":4.5,"b":["Hono cloudflare-workers template","npm create hono@latest","The cloudflare-workers template gives a Worker with routing, static assets, and a place for a scheduled handler."],"p":["UI and cron share one Worker","KV or Durable Object sits beside routes","Client script stays very small"],"n":["You design every Android control","HTMX partials break offline logging","Poor structure for a later mic flow"],"d":[[{"0":1,"5":-2},"Alpine can fake a sheet, not real gestures"],[{"3":1,"4":1},"Action posts straight back to this Worker"],[{"1":-1,"2":-1},"HTMX partials assume the Worker is reachable"],[{"3":-2,"4":-3,"5":1},"Removing the Worker removes this stack's point"],[{"6":1},"Alpine can hold a mic, not a parser"],[{"1":-1,"6":1},"A chart script is bolted onto the page"]]}},{"id":"vanilla-lit-pwa","name":"PWABuilder pwa-starter (Lit web components + Vite + Workbox)","cat":"Lightweight/Zero-Build","src":"c","c":{"s":[6,9,8,9,8,7,6],"kb":50,"h":1.5,"b":["PWABuilder pwa-starter","https://github.com/pwa-builder/pwa-starter","A Microsoft-maintained PWA baseline: manifest, Workbox SW, install prompt, Lit routing and Web Awesome/Shoelace components."],"p":["PWA install and SW best practices baked in","Web standards, minimal framework churn","Small bundle, fast on mid-range Android","Static output deploys anywhere on Cloudflare"],"n":["Shoelace/Web Awesome looks desktop-ish, not Material","Lit is less familiar to many developers","Fewer mobile gesture components"],"d":[[{"0":1,"5":-2},"Drawer exists; native swipe physics hand-built"],[{"4":1},"Template SW is easy to extend with push handlers"],[{"1":1,"2":1},"Offline precache already configured in template"],[{"3":1,"4":-3,"5":2},"Static deploy only; no background reminders"],[{},"Web Speech easy; AI component ecosystem thin"],[{"1":-1,"6":1},"Framework-agnostic uPlot or Chart.js fit fine"]]},"g":null},{"id":"astro-cloudflare-pwa","name":"Astro islands + Cloudflare Workers","cat":"Meta-Framework","src":"g","c":null,"g":{"s":[5,8,6,9,6,4,5],"kb":28,"h":5,"b":["Astro","npm create astro@latest","Static output deploys with Wrangler assets per the Cloudflare guide; one Preact island holds the check-in card."],"p":["Official Wrangler static asset deploy","Very little JavaScript by default","Page views do not burn Worker CPU"],"n":["Stateful card fights island boundaries","No mobile component kit included","Service worker setup is manual"],"d":[[{"0":1,"5":-2},"A gesture sheet must hydrate its own island"],[{"4":1},"Push handling stays outside the island tree"],[{"1":1},"Precached HTML opens with no server round trip"],[{"3":1,"4":-3,"5":2},"Static Astro is the simple Cloudflare path"],[{"0":-1,"6":1},"Mic capture needs a long-lived client island"],[{"1":-1,"6":1},"A chart island adds hydration weight"]]}},{"id":"nextjs-opennext-cloudflare","name":"Next.js on Workers (vinext / OpenNext)","cat":"Meta-Framework","src":"g","c":null,"g":{"s":[7,3,6,3,4,3,7],"kb":160,"h":6,"b":["Cloudflare Next.js scaffold (vinext)","npm create cloudflare@latest -- my-next-app --framework=next","create-cloudflare scaffolds a Workers-ready Next app through vinext; OpenNext remains the path for an existing OpenNext app."],"p":["shadcn and Vaul still work here","CLI scaffolds a Workers-ready Next app","Reasonable if the POC later grows"],"n":["Free plan 10ms CPU fights SSR","Service worker is awkward to add","vinext and OpenNext are both in flux"],"d":[[{"0":1,"5":-1},"Vaul works, but the adapter already slows you"],[{"3":-1,"4":1},"Push Worker beside SSR is a second runtime"],[{"1":-1},"An SSR shell caches poorly as an offline app"],[{"3":2,"4":-3,"5":2},"Static export dodges the Workers SSR tax"],[{"6":1},"React input row can grow a mic later"],[{"1":-1,"6":1},"Charts add to an already heavy client"]]}}],"tiers":[{"i":1,"eff":"Half-day (~3-5 hrs)","cn":"Local-Only Check-In Card (no push worker)","gn":"Local check-in card","ci":5,"gi":5,"cs":10,"gs":10,"cp":"No background push. The app works out the active or most recent window on open and shows the check-in card; while the app is open or recently foregrounded, setTimeout calls registration.showNotification at window start. Expect missed nudges whenever Android backgrounds or kills the tab.","gp":"No background push. A banner can show only while the installed PWA stays open; Android freezing the page kills any client timer.","inf":["Cloudflare account (free)","Wrangler CLI deploy to Workers Static Assets (*.workers.dev URL)"],"ft":["Installable PWA (manifest + vite-plugin-pwa precache)","Edit 2-4 preset eating windows","Single focused card with Ate / Snooze / Skipped","Ate flow: optional note + Just now / 30m / 1h chips","Dexie/IndexedDB log store with the PRD schema + JSON export"],"df":["Background Web Push and VAPID","Notification action buttons","History timeline and CSV export"],"rec":"Pick this to validate the card interaction and schema today, before any push plumbing."},{"i":2,"eff":"1 day (~6-10 hrs)","cn":"Real Android Web Push via Worker Cron + KV","gn":"Minute-cron Web Push","ci":8,"gi":8,"cs":8,"gs":7,"cp":"The PWA subscribes with a VAPID public key and POSTs the subscription, windows and IANA timezone to /api/subscribe. A Cron Trigger (*/5 * * * *) reads KV, and for any window that opened since the last run (not yet logged or skipped, per a client-synced 'closed' flag) it sends a VAPID-signed, aes128gcm-encrypted push via Web Crypto. The service worker push handler calls showNotification with a tag per window.","gp":"The installed PWA subscribes with a VAPID public key. A Worker Cron every minute reads KV and, when nextNudgeAt is due, sends one WebCrypto Web Push. The service worker calls showNotification. Meal logs stay in IndexedDB.","inf":["Cloudflare account (free)","Single Worker: Static Assets + fetch API + scheduled() cron","Workers KV namespace (subscription + windows, single user)","VAPID key pair stored as Wrangler secrets"],"ft":["Everything in Tier 1","Enable-nudges permission button + push subscription","Cron-driven window-open nudges that work with the app closed","Notification tap deep-links to the window's check-in card","Snooze stored locally and re-nudged at the next cron tick"],"df":["Minute-precise snooze timing","Inline Ate/Snooze notification actions","Charts and trend analysis"],"rec":"The default POC target: genuine self-contained reminders with one tiny Worker."},{"i":3,"eff":"Weekend (~2 days)","cn":"Precise Snooze + Inline Notification Actions (Durable Object alarms)","gn":"Precise alarm and notification actions","ci":9,"gi":9,"cs":6,"gs":6,"cp":"One SQLite-backed Durable Object holds the subscription and schedule and sets alarm() to the next exact window start or snooze time, so cron becomes unnecessary. Notification actions (Android shows at most 2) handle Ate and Snooze +30m: the service worker writes Ate logs straight to IndexedDB and POSTs snoozes to the DO, which re-arms its alarm. reminderSentAt and openedAt are recorded for trend data.","gp":"One SQLite Durable Object alarm fires at window start or snooze time and sends the same VAPID Web Push. Android shows two actions: Snooze and Skipped. Tap opens Ate. Snooze calls the Worker to setAlarm; Skipped is written to IndexedDB from the service worker.","inf":["Cloudflare account (free)","Worker + Static Assets","Durable Object binding (SQLite storage class, free plan)","VAPID secrets"],"ft":["Everything in Tier 2","Exact snooze re-nudges (+30m / +1h) via DO alarms","Inline Ate / Snooze notification actions without opening the app","Retroactive catch-up card for windows missed earlier in the day","Daily history timeline + CSV export"],"df":["Trend charts and adaptive window suggestions","Voice input","Multi-device or multi-user support"],"rec":"Pick this once Tier 2 shows the habit sticks and snooze precision matters."},{"i":4,"eff":"3-4 days","cn":"Trend-Visualizing, Voice-Ready Prototype","gn":"Trend timeline and voice-ready shell","ci":10,"gi":9,"cs":5,"gs":6,"cp":"Tier 3's Durable Object alarms, plus window times that adapt to local trend stats. The client computes suggested window shifts from IndexedDB, and only the updated window times sync to the DO, so logs never leave the phone.","gp":"Same Durable Object alarm and VAPID Web Push as the weekend tier. No new delivery service.","inf":["Cloudflare account (free)","Worker + Static Assets + Durable Object","VAPID secrets","Optional later: Workers AI binding for transcription or meal parsing (not used in v0)"],"ft":["Everything in Tier 3","Lazy-loaded local trend charts (eaten-time distribution per window, skip rate, log delay)","Suggested window adjustments from median eatenAt, accepted with one tap","Mic button shell next to the note input with an inputMethod field and a pluggable parser interface (Web Speech API behind a flag)","JSON import/restore for a phone migration"],"df":["LLM meal parsing and nutrition data","Cloud sync or accounts","Native Kotlin wrapper"],"rec":"Pick this when the POC is validated and you want data-backed insight before going native."}]};
+const F=[["UI","Mobile UI Quality"],["Speed","Performance & Speed"],["Reuse","Starter Reuse"],["CF Fit","Cloudflare Fit"],["Push","PWA Push Readiness"],["MVP","MVP Velocity"],["Ext","Voice & Trend Ext."]];
+const IX=[
+  ["Bottom Sheets & Swipe","Native swipe-to-snooze & draggable check-in drawers"],
+  ["Inline Push Actions","Tap Ate / +30m / Skip directly from Android notification"],
+  ["Instant Offline Shell","Precached cold-start shell on phone with zero lag"],
+  ["Static Only (No Worker)","Zero Worker/KV/VAPID setup — trades away background nudges"],
+  ["Voice / AI-Ready Input","Slot beside text box for future mic & AI meal parsing"],
+  ["Local Trend Charts","Mobile sparklines/charts over local IndexedDB logs"]
+];
+const PR={bal:[3,2,3,3,3,3,2],nat:[5,2,3,2,3,2,2],fst:[2,1,5,4,3,5,1],spd:[2,5,2,4,3,2,2]};
+const S={ix:new Set(),w:[...PR.bal],lens:"all",flt:"all",exp:null,ti:1,px:5,py:0};
+const cl=(v)=>Math.max(1,Math.min(10,v));
+function evA(a,set){
+  if(!a)return null;
+  const sc=[],dl=[];
+  for(let i=0;i<7;i++){
+    let d=0;
+    for(const k of set){const v=a.d[k][0][i];if(v)d+=v;}
+    dl.push(d);sc.push(cl(a.s[i]+d));
+  }
+  let n=0,m=0;for(let i=0;i<7;i++){n+=sc[i]*S.w[i];m+=S.w[i];}
+  return{sc,dl,tot:m?n/m:0};
+}
+function evAll(set){
+  return D.options.map(o=>{
+    const cr=evA(o.c,set),gr=evA(o.g,set);
+    let tot=0;
+    if(S.lens==="c")tot=cr?cr.tot:gr.tot-100;
+    else if(S.lens==="g")tot=gr?gr.tot:cr.tot-100;
+    else tot=(cr&&gr)?(cr.tot+gr.tot)/2:(cr||gr).tot;
+    return{o,cr,gr,tot};
+  }).sort((a,b)=>b.tot-a.tot);
+}
+const cls=(v)=>v>=8.5?"shi":v<=5.5?"slo":"smi";
+const fdt=(d)=>d?`<span class="dt ${d>0?"dp":"dn"}">${d>0?"+":""}${d}</span>`:"";
+function rKpi(rk){
+  const t=rk[0];
+  if(t){
+    document.getElementById("k-top").textContent=t.o.name.replace(/\s*\+?\s*vite-plugin-pwa/i,"").slice(0,26);
+    document.getElementById("k-sc").textContent=t.tot.toFixed(2)+"/10 "+(S.ix.size?`(${S.ix.size} active)`:"(baseline)");
+  }
+  let eq=0,n=0,sg=0;
+  for(const o of D.options){if(o.src!=="b")continue;for(let i=0;i<7;i++){n++;const g=Math.abs(o.c.s[i]-o.g.s[i]);sg+=g;if(!g)eq++;}}
+  document.getElementById("k-ag").textContent=Math.round(eq/n*100)+"% exact";
+  document.getElementById("k-as").textContent=`${eq}/${n} cells · avg Δ ${(sg/n).toFixed(2)}`;
+}
+function rIx(){
+  const w=document.getElementById("ipills");
+  w.innerHTML=IX.map((x,i)=>`<button class="pill ${S.ix.has(i)?"on":""}" data-i="${i}" title="${x[1]}"><span class="dot"></span>${x[0]}</button>`).join("");
+  w.querySelectorAll(".pill").forEach(b=>b.onclick=()=>{const i=+b.dataset.i;S.ix.has(i)?S.ix.delete(i):S.ix.add(i);rAll(0);});
+}
+function rW(){
+  const p=document.getElementById("wpan");
+  p.innerHTML=F.map((f,i)=>`<div class="wi"><div class="wh"><span>${f[1]}</span><strong id="wv${i}">${S.w[i]}x</strong></div><input type="range" min="0" max="5" value="${S.w[i]}" data-i="${i}"></div>`).join("");
+  p.querySelectorAll("input").forEach(el=>el.oninput=()=>{const i=+el.dataset.i;S.w[i]=+el.value;document.getElementById("wv"+i).textContent=el.value+"x";document.querySelectorAll("[data-p]").forEach(x=>x.classList.remove("on"));rAll(0);});
+}
+function bDet(o){
+  const c=o.c,g=o.g;
+  let st="";
+  if(c)st+=`<div style="margin-bottom:5px"><span class="bg bc">Claude</span> <strong>${c.b[0]}</strong><div class="cdl">${c.b[1]}</div><div class="hint">${c.b[2]} (~${c.h}h setup)</div></div>`;
+  if(g)st+=`<div><span class="bg bgk">Grok 4.7</span> <strong>${g.b[0]}</strong><div class="cdl">${g.b[1]}</div><div class="hint">${g.b[2]} (~${g.h}h setup)</div></div>`;
+  const pr=[...new Set([...(c?c.p:[]),...(g?g.p:[])])].slice(0,5);
+  const cn=[...new Set([...(c?c.n:[]),...(g?g.n:[])])].slice(0,5);
+  const ks=S.ix.size?[...S.ix]:[0,1,2,3,4,5];
+  const fm=(m)=>Object.entries(m).map(([k,v])=>`<span class="dt ${v>0?"dp":"dn"}">${F[k][0]} ${v>0?"+":""}${v}</span>`).join(" ")||'<span class="hint">0</span>';
+  const dr=ks.map(k=>{
+    let l="";
+    if(c)l+=`<div><span class="scc" style="font-weight:700">C:</span> ${fm(c.d[k][0])} <span class="hint">${c.d[k][1]}</span></div>`;
+    if(g)l+=`<div><span class="scg" style="font-weight:700">G:</span> ${fm(g.d[k][0])} <span class="hint">${g.d[k][1]}</span></div>`;
+    return`<div class="dnr"><strong>${IX[k][0]}</strong>${l}</div>`;
+  }).join("");
+  return`<div class="dbx"><div class="dbl"><div class="dtl">Reference Starters</div>${st}<div class="dtl" style="margin-top:8px">Pros &amp; Cons</div><div class="cl">${pr.map(x=>`<span class="pc">+ ${x}</span>`).join("")}</div><div class="cl">${cn.map(x=>`<span class="cc">− ${x}</span>`).join("")}</div></div><div class="dbl"><div class="dtl">${S.ix.size?"Active Interaction Impact":"How Interactions Shift Scores"}</div>${dr}</div></div>`;
+}
+function rMx(){
+  const br={};evAll(new Set()).forEach((x,i)=>br[x.o.id]=i+1);
+  let rk=evAll(S.ix);rKpi(rk);
+  if(S.flt==="b")rk=rk.filter(r=>r.o.src==="b");
+  else if(S.flt==="u")rk=rk.filter(r=>r.o.src!=="b");
+  if(S.lens==="c")rk=rk.filter(r=>r.cr);
+  if(S.lens==="g")rk=rk.filter(r=>r.gr);
+  const tb=document.getElementById("mb");
+  tb.innerHTML=rk.map((r,idx)=>{
+    const {o,cr,gr,tot}=r,rn=idx+1;
+    let mv="";
+    if(S.ix.size&&S.flt==="all"&&S.lens==="all"){const d=br[o.id]-rn;if(d>0)mv=`<span class="rm mu">▲${d}</span>`;else if(d<0)mv=`<span class="rm md">▼${-d}</span>`;}
+    const sb=o.src==="b"?'<span class="bg bb">Both</span>':o.src==="c"?'<span class="bg bc">Claude</span>':'<span class="bg bgk">Grok</span>';
+    const kb=(o.c&&o.g&&o.c.kb!==o.g.kb)?`${o.c.kb}/${o.g.kb}KB`:(o.c||o.g).kb+"KB";
+    const ex=S.exp===o.id;
+    const tds=F.map((_,i)=>{
+      const cv=cr?cr.sc[i]:null,gv=gr?gr.sc[i]:null,cd=cr?cr.dl[i]:0,gd=gr?gr.dl[i]:0;
+      if(S.lens==="c"&&cv!==null)return`<td><div class="sc"><span class="su ${cls(cv)}">${cv}</span>${fdt(cd)}</div></td>`;
+      if(S.lens==="g"&&gv!==null)return`<td><div class="sc"><span class="su ${cls(gv)}">${gv}</span>${fdt(gd)}</div></td>`;
+      if(cv!==null&&gv!==null){
+        const db=(cd||gd)?(cd===gd?fdt(cd):`<span class="dt ${(cd+gd)>=0?"dp":"dn"}">${cd>0?"+":""}${cd}/${gd>0?"+":""}${gd}</span>`):"";
+        return cv===gv?`<td><div class="sc"><span class="su ${cls(cv)}">${cv}</span>${db}</div></td>`:`<td><div class="sc"><span class="sp"><span class="scc">${cv}</span><span class="sep">/</span><span class="scg">${gv}</span></span>${db}</div></td>`;
+      }
+      const v=cv??gv,d=cv!==null?cd:gd,col=cv!==null?"var(--chart-1)":"var(--chart-2)";
+      return`<td><div class="sc"><span class="su ${cls(v)}" style="border:1px dashed ${col}">${v}</span>${fdt(d)}</div></td>`;
+    }).join("");
+    const ts=(cr&&gr&&S.lens==="all"&&Math.abs(cr.tot-gr.tot)>=0.15)?`<div class="tsp"><span class="scc">C ${cr.tot.toFixed(1)}</span>·<span class="scg">G ${gr.tot.toFixed(1)}</span></div>`:"";
+    return`<tr class="or ${ex?"ex":""}" data-id="${o.id}"><td><span class="rn">${rn}</span>${mv}</td><td class="to"><div class="oname">${o.name}</div><div class="ometa">${sb}<span class="kb">~${kb}</span></div></td>${tds}<td class="tt"><div class="tn">${tot.toFixed(2)}</div><div class="tbg"><div class="tfl" style="width:${(tot*10).toFixed(1)}%"></div></div>${ts}</td></tr><tr class="dr ${ex?"on":""}"><td colspan="10">${ex?bDet(o):""}</td></tr>`;
+  }).join("");
+  tb.querySelectorAll("tr.or").forEach(tr=>tr.onclick=()=>{S.exp=S.exp===tr.dataset.id?null:tr.dataset.id;rMx();});
+}
+function rPlot(){
+  const W=680,H=305,p={l:42,r:22,t:16,b:34},iw=W-p.l-p.r,ih=H-p.t-p.b;
+  const sx=(v)=>p.l+((v-2.5)/8)*iw,sy=(v)=>p.t+ih-((v-2.5)/8)*ih;
+  let gr="";
+  for(let v=3;v<=10;v++){
+    const x=sx(v),y=sy(v);
+    gr+=`<line x1="${x}" y1="${p.t}" x2="${x}" y2="${H-p.b}" stroke="var(--border,#27272a)" stroke-dasharray="2,3"/>`;
+    gr+=`<line x1="${p.l}" y1="${y}" x2="${W-p.r}" y2="${y}" stroke="var(--border,#27272a)" stroke-dasharray="2,3"/>`;
+    gr+=`<text x="${x}" y="${H-14}" text-anchor="middle" fill="var(--muted-foreground,#a1a1aa)" font-size="10">${v}</text>`;
+    gr+=`<text x="${p.l-9}" y="${y+3}" text-anchor="end" fill="var(--muted-foreground,#a1a1aa)" font-size="10">${v}</text>`;
+  }
+  const ev=evAll(S.ix),ul=[];let sh="";
+  ev.forEach(({o,cr,gr:gRes})=>{
+    const cx=cr?cr.sc[S.px]:null,cy=cr?cr.sc[S.py]:null,gx=gRes?gRes.sc[S.px]:null,gy=gRes?gRes.sc[S.py]:null;
+    const mx=sx((cx!==null&&gx!==null)?(cx+gx)/2:(cx??gx)),my=sy((cy!==null&&gy!==null)?(cy+gy)/2:(cy??gy));
+    if(cx!==null&&gx!==null&&(cx!==gx||cy!==gy)){
+      sh+=`<line x1="${sx(cx)}" y1="${sy(cy)}" x2="${sx(gx)}" y2="${sy(gy)}" stroke="var(--muted-foreground,#71717a)" stroke-width="1.2" stroke-dasharray="3,2" opacity=".65"/>`;
+      sh+=`<circle cx="${sx(cx)}" cy="${sy(cy)}" r="3.2" fill="var(--chart-1,#60a5fa)"/>`;
+      sh+=`<circle cx="${sx(gx)}" cy="${sy(gy)}" r="3.2" fill="var(--chart-2,#f59e0b)"/>`;
+    }
+    const fl=o.src==="b"?"var(--primary,#6366f1)":o.src==="c"?"var(--chart-1,#60a5fa)":"var(--chart-2,#f59e0b)";
+    const lbl=o.id.replace("-pwa","").replace("vite-react-","React+").replace("sveltekit-cloudflare","SvelteKit").replace("preact-vite","Preact").replace("ionic-react","Ionic").replace("vue-quasar","Quasar").replace("solid-vite","Solid").replace("hono-htmx-alpine-workers","Hono+Alpine").replace("vanilla-lit","PWABuilder").replace("astro-cloudflare","Astro").replace("nextjs-opennext-cloudflare","Next.js").replace("framework7","Framework7");
+    let ly=my-9;for(const u of ul)if(Math.abs(u.x-mx)<56&&Math.abs(u.y-ly)<12)ly=my+16;
+    ul.push({x:mx,y:ly});
+    sh+=`<g class="pn" data-id="${o.id}" style="cursor:pointer"><circle cx="${mx}" cy="${my}" r="6" fill="${fl}" stroke="var(--card,#18181b)" stroke-width="1.6"/><text x="${mx}" y="${ly}" text-anchor="middle" fill="var(--foreground,#f4f4f5)" font-size="10" font-weight="600">${lbl}</text></g>`;
+  });
+  const box=document.getElementById("sbox");
+  box.innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="100%" height="100%" style="display:block"><rect x="${sx(7.5)}" y="${sy(10)}" width="${sx(10.5)-sx(7.5)}" height="${sy(7.5)-sy(10)}" fill="var(--success,#22c55e)" fill-opacity=".07" rx="5"/><text x="${W-p.r-5}" y="${p.t+13}" text-anchor="end" fill="var(--success,#22c55e)" font-size="9.5" font-weight="700">SWEET SPOT</text>${gr}<text x="${W/2}" y="${H-2}" text-anchor="middle" fill="var(--muted-foreground,#a1a1aa)" font-size="10.5" font-weight="700">${F[S.px][1]} →</text><text x="11" y="${H/2}" text-anchor="middle" fill="var(--muted-foreground,#a1a1aa)" font-size="10.5" font-weight="700" transform="rotate(-90 11 ${H/2})">${F[S.py][1]} →</text>${sh}</svg>`;
+  box.querySelectorAll(".pn").forEach(n=>{const fn=()=>{const e=ev.find(x=>x.o.id===n.dataset.id);document.getElementById("sfoc").innerHTML=`<strong style="color:var(--foreground)">${e.o.name}</strong> · Total <strong>${e.tot.toFixed(2)}</strong> · <span class="scc">Claude ${e.cr?`(${e.cr.sc[S.px]}, ${e.cr.sc[S.py]})`:"—"}</span> · <span class="scg">Grok ${e.gr?`(${e.gr.sc[S.px]}, ${e.gr.sc[S.py]})`:"—"}</span>`;};n.onmouseenter=fn;n.onclick=fn;});
+  const gs=[];
+  for(const o of D.options){if(o.src!=="b")continue;F.forEach((f,i)=>{const d=Math.abs(o.c.s[i]-o.g.s[i]);if(d>=2)gs.push({n:o.name.replace(/\s*\+?\s*vite-plugin-pwa/i,""),f:f[1],c:o.c.s[i],g:o.g.s[i],d});});}
+  gs.sort((a,b)=>b.d-a.d);
+  document.getElementById("dg").innerHTML=gs.slice(0,6).map(x=>`<div class="dc"><div style="min-width:0"><div style="font-weight:700;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${x.n}</div><div class="hint">${x.f}</div></div><div class="sp" style="flex-shrink:0"><span class="scc">C ${x.c}</span><span class="sep">vs</span><span class="scg">G ${x.g}</span></div></div>`).join("");
+}
+function rTiers(){
+  const ts=document.getElementById("ts");
+  ts.innerHTML=D.tiers.map((t,i)=>{
+    const il=t.ci===t.gi?`${t.ci}/10`:`<span class="scc">C ${t.ci}</span>/<span class="scg">G ${t.gi}</span>`;
+    const sl=t.cs===t.gs?`${t.cs}/10`:`<span class="scc">C ${t.cs}</span>/<span class="scg">G ${t.gs}</span>`;
+    return`<div class="tc ${i===S.ti?"on":""}" data-i="${i}"><div style="display:flex;justify-content:space-between"><span class="te">Tier ${t.i} · ${t.eff.split("(")[0].trim()}</span>${i===1?'<span class="trc">★ Default</span>':""}</div><div class="tnm">${t.cn}</div><div class="gr"><div class="gh"><span>Impact</span><strong>${il}</strong></div><div class="gb"><div class="gfi" style="width:${(t.ci+t.gi)*5}%"></div></div></div><div class="gr"><div class="gh"><span>Infra Simplicity</span><strong>${sl}</strong></div><div class="gb"><div class="gfs" style="width:${(t.cs+t.gs)*5}%"></div></div></div></div>`;
+  }).join("");
+  ts.querySelectorAll(".tc").forEach(c=>c.onclick=()=>{S.ti=+c.dataset.i;rTiers();});
+  const t=D.tiers[S.ti];
+  document.getElementById("td").innerHTML=`<div class="sh"><div><span class="bg bb" style="margin-right:6px">Tier ${t.i}</span><strong style="font-size:13.5px">${t.cn}</strong> <span class="hint">(${t.eff})</span></div><span class="hint">Grok: <em>${t.gn}</em></span></div><div class="tdg"><div class="dbl"><div class="dtl">Major Features Included</div><ul class="ul">${t.ft.map(x=>`<li>${x}</li>`).join("")}</ul><div class="dtl" style="margin-top:8px">Intentionally Deferred</div><div class="cl">${t.df.map(x=>`<span class="cc">${x}</span>`).join("")}</div></div><div class="dbl"><div class="dtl">Accounts &amp; Cloudflare Infra</div><div class="cl" style="margin-bottom:8px">${t.inf.map(x=>`<span class="pc">${x}</span>`).join("")}</div><div class="dtl">Android Push Mechanics</div><div style="font-size:11.5px;margin-bottom:5px"><span class="bg bc">Claude</span> ${t.cp}</div><div style="font-size:11.5px;color:var(--muted-foreground)"><span class="bg bgk">Grok</span> ${t.gp}</div><div style="margin-top:7px;padding-top:7px;border-top:1px dashed var(--border);font-size:11.5px"><strong>Pick when:</strong> ${t.rec}</div></div></div>`;
+}
+function rAll(rw=1){rIx();if(rw)rW();rMx();rPlot();rTiers();}
+const opts=F.map((f,i)=>`<option value="${i}">${f[1]}</option>`).join("");
+const px=document.getElementById("px"),py=document.getElementById("py");
+px.innerHTML=opts;py.innerHTML=opts;px.value=S.px;py.value=S.py;
+px.onchange=()=>{S.px=+px.value;rPlot();};py.onchange=()=>{S.py=+py.value;rPlot();};
+document.querySelectorAll(".tbtn").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tbtn,.tp").forEach(x=>x.classList.remove("on"));b.classList.add("on");document.getElementById("tp-"+b.dataset.t).classList.add("on");});
+document.querySelectorAll("#lg .sb").forEach(b=>b.onclick=()=>{document.querySelectorAll("#lg .sb").forEach(x=>x.classList.remove("on"));b.classList.add("on");S.lens=b.dataset.l;rMx();});
+document.querySelectorAll("#fg .sb").forEach(b=>b.onclick=()=>{document.querySelectorAll("#fg .sb").forEach(x=>x.classList.remove("on"));b.classList.add("on");S.flt=b.dataset.f;rMx();});
+document.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-p]").forEach(x=>x.classList.remove("on"));b.classList.add("on");S.w=[...PR[b.dataset.p]];rAll(1);});
+document.getElementById("wbtn").onclick=(e)=>{const p=document.getElementById("wpan");p.classList.toggle("on");e.target.textContent=p.classList.contains("on")?"Weights ▴":"Weights ▾";};
+document.getElementById("rst").onclick=()=>{S.ix.clear();rAll(0);};
+rAll(1);
+</script>
+</body>
+</html>
