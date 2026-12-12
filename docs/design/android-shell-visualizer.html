@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Meal Nudge — Android Blank Home Screen &amp; 3-Layer Design Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=Nunito:wght@500;600;700;800&family=Outfit:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;padding:0;font-family:var(--font-sans,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif);color:var(--foreground,#e5e7eb);font-size:13px;line-height:1.4}
+.studio{width:100%;display:flex;flex-direction:column;gap:12px}
+.panel{background:var(--card,#18181b);border:1px solid var(--border,#27272a);border-radius:var(--radius,10px);padding:12px 14px}
+.layer-row{display:flex;flex-direction:column;gap:6px;padding:8px 0;border-bottom:1px solid var(--border,#27272a)}
+.layer-row:first-child{padding-top:0}
+.layer-row:last-child{padding-bottom:0;border-bottom:0}
+.layer-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.ltag{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted-foreground,#a1a1aa);display:inline-flex;align-items:center;gap:6px}
+.lnum{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:4px;background:var(--secondary,#27272a);color:var(--foreground,#f4f4f5);font-size:10px;font-weight:700}
+.pills{display:flex;flex-wrap:wrap;gap:5px}
+.pbtn{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:8px;border:1px solid var(--border,#3f3f46);background:var(--secondary,#27272a);color:var(--secondary-foreground,#d4d4d8);font-size:11.5px;font-weight:600;cursor:pointer;transition:all .14s ease}
+.pbtn:hover{border-color:var(--primary,#6366f1);color:var(--foreground,#fff)}
+.pbtn.on{background:var(--primary,#6366f1);color:var(--primary-foreground,#fff);border-color:var(--primary,#6366f1)}
+.sw-pair{display:inline-flex;align-items:center;border-radius:999px;overflow:hidden;width:16px;height:16px;border:1px solid rgba(128,128,128,.35);flex-shrink:0}
+.sw-pair i{display:block;width:50%;height:100%}
+.seg{display:inline-flex;background:var(--muted,#27272a);border-radius:7px;padding:2px;border:1px solid var(--border,#3f3f46)}
+.sb{background:transparent;border:0;color:var(--muted-foreground,#a1a1aa);padding:3px 9px;font-size:11px;font-weight:600;border-radius:5px;cursor:pointer}
+.sb.on{background:var(--card,#18181b);color:var(--foreground,#f4f4f5)}
+
+/* Phone Stage */
+.stage{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+.stage.single{grid-template-columns:minmax(0,352px);justify-content:center}
+.phone-col{display:flex;flex-direction:column;align-items:center;gap:7px;min-width:0}
+.phone-col.hide{display:none}
+.phone-meta{width:100%;max-width:326px;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:0 4px}
+.who{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--foreground,#f4f4f5)}
+.wdot{width:8px;height:8px;border-radius:50%}
+.wdot-op{background:var(--chart-1,#60a5fa)}
+.wdot-ne{background:var(--chart-2,#f59e0b)}
+.ph-hint{font-size:10.5px;color:var(--muted-foreground,#a1a1aa)}
+.bezel{width:100%;max-width:326px;padding:7px;border-radius:38px;background:linear-gradient(155deg,#323339 0%,#141418 55%,#27282e 100%);box-shadow:0 16px 36px rgba(0,0,0,.35),inset 0 0 0 1px rgba(255,255,255,.12);position:relative}
+.screen-clip{width:100%;border-radius:31px;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(0,0,0,.22)}
+.phil{width:100%;max-width:326px;font-size:11px;color:var(--muted-foreground,#a1a1aa);text-align:center;line-height:1.38;padding:0 6px}
+
+/* 15 Icon Studio */
+.ic-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin-top:8px}
+.ic-card{background:var(--secondary,#27272a);border:1px solid var(--border,#3f3f46);border-radius:10px;padding:8px 6px 7px;display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer;text-align:center;transition:all .14s ease;min-width:0}
+.ic-card:hover{border-color:var(--primary,#6366f1);transform:translateY(-1px)}
+.ic-card.on{border-color:var(--primary,#6366f1);background:var(--accent-surface,rgba(99,102,241,.16));box-shadow:0 0 0 1px var(--primary,#6366f1)}
+.ic-card.dim{display:none}
+.ic-orb{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--preview-accent,#4D7C5B);color:var(--preview-accent-fg,#fff);box-shadow:0 4px 12px rgba(0,0,0,.18);transition:background .2s ease,color .2s ease}
+.ic-orb svg{width:22px;height:22px}
+.ic-nm{font-size:11px;font-weight:700;color:var(--foreground,#f4f4f5);line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.ic-by{font-size:9.5px;color:var(--muted-foreground,#a1a1aa);display:inline-flex;align-items:center;gap:4px}
+.ic-cat{display:inline-block;width:5px;height:5px;border-radius:50%}
+.cat-food{background:var(--chart-2,#f59e0b)}
+.cat-calm{background:var(--chart-1,#60a5fa)}
+.cat-capture{background:var(--chart-4,#a855f7)}
+.ic-detail{margin-top:9px;padding-top:8px;border-top:1px dashed var(--border,#3f3f46);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:11.5px;color:var(--muted-foreground,#a1a1aa)}
+.recipe{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:11.5px;color:var(--muted-foreground,#a1a1aa)}
+.rchips{display:flex;flex-wrap:wrap;gap:5px}
+.rchip{font-family:var(--font-mono,monospace);font-size:10.5px;padding:2px 7px;border-radius:6px;background:var(--secondary,#27272a);border:1px solid var(--border,#3f3f46);color:var(--foreground,#f4f4f5)}
+
+@media(max-width:650px){
+  .stage{grid-template-columns:minmax(0,336px);justify-content:center}
+  .ic-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+
+/* === OPUS SCOPED SHELL CSS === */
+.op-phone{width:100%;height:612px;position:relative;overflow:hidden;background:var(--bg);color:var(--fg);font-family:var(--font-body);display:flex;flex-direction:column;-webkit-font-smoothing:antialiased;--op-nav-h:68px;--op-gest:22px;--op-fab:56px;transition:background .3s,color .3s}
+.op-phone *,.op-phone *::before,.op-phone *::after{box-sizing:border-box}
+.op-phone button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.op-phone svg{display:block;flex:none}
+.op-phone .op-status{position:relative;flex:none;height:34px;padding:0 18px 0 24px;display:flex;align-items:center;justify-content:space-between;font-size:12.5px;font-weight:600;letter-spacing:.01em;font-variant-numeric:tabular-nums;z-index:3}
+.op-phone .op-punch{position:absolute;left:50%;top:11px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--fg)}
+.op-phone .op-sys{display:flex;align-items:center;gap:6px}
+.op-phone .op-head{flex:none;padding:22px 24px 0;display:flex;flex-direction:column;align-items:flex-start;gap:4px;transition:opacity .3s,filter .3s,padding .4s cubic-bezier(.2,.8,.2,1)}
+.op-phone .op-greet{margin:0;font-size:12.5px;color:var(--muted);letter-spacing:.02em;transition:all .4s cubic-bezier(.2,.8,.2,1)}
+.op-phone .op-title{margin:0;font-family:var(--font-display);font-size:26px;font-weight:600;letter-spacing:-.01em;line-height:1.15;transition:all .4s cubic-bezier(.2,.8,.2,1)}
+.op-phone .op-canvas{flex:1;position:relative;display:flex;align-items:center;justify-content:center;padding-bottom:110px;transition:opacity .3s,filter .3s}
+.op-phone .op-anchor{display:flex;flex-direction:column;align-items:center;gap:22px;text-align:center;transition:transform .7s cubic-bezier(.2,.8,.2,1)}
+.op-phone .op-orb{position:relative;width:64px;height:64px;border-radius:50%;background:var(--accent-soft);transition:all .6s cubic-bezier(.2,.8,.2,1)}
+.op-phone .op-orb::before{content:"";position:absolute;inset:-14px;border-radius:50%;border:1px solid var(--border);transition:all .6s cubic-bezier(.2,.8,.2,1)}
+.op-phone .op-orb::after{content:"";position:absolute;left:50%;top:50%;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:var(--accent);transform:rotate(0deg) translateY(0) scale(1);transition:transform .8s cubic-bezier(.2,.8,.2,1)}
+.op-phone .op-copy{display:flex;flex-direction:column;align-items:center;gap:6px}
+.op-phone .op-canvas-label{margin:0;font-family:var(--font-display);font-size:18px;font-weight:500;color:var(--fg);letter-spacing:-.005em}
+.op-phone .op-canvas-hint{margin:0;font-size:12.5px;color:var(--muted)}
+.op-phone:has([data-tab="meals"].is-active) .op-anchor{transform:translate(-8px,-6px)}
+.op-phone:has([data-tab="meals"].is-active) .op-orb::after{transform:rotate(-70deg) translateY(-46px) scale(.7)}
+.op-phone:has([data-tab="insights"].is-active) .op-anchor{transform:translate(8px,-10px)}
+.op-phone:has([data-tab="insights"].is-active) .op-orb::after{transform:rotate(45deg) translateY(-46px) scale(.7)}
+.op-phone:has([data-tab="settings"].is-active) .op-anchor{transform:translateY(6px)}
+.op-phone:has([data-tab="settings"].is-active) .op-orb{transform:scale(.88)}
+.op-phone:has([data-tab="settings"].is-active) .op-orb::after{transform:rotate(180deg) translateY(-46px) scale(.7)}
+.op-phone .op-sheet{position:absolute;left:14px;right:14px;bottom:calc(var(--op-gest) + var(--op-nav-h) + 46px);z-index:6;background:var(--surface);color:var(--fg);border:1px solid var(--border);border-radius:22px;padding:12px 12px 14px 16px;box-shadow:var(--shadow);opacity:0;visibility:hidden;pointer-events:none;transform:translateY(18px) scale(.98);transform-origin:50% 100%;transition:opacity .25s ease,transform .4s cubic-bezier(.2,.9,.25,1),visibility 0s linear .4s}
+.op-phone .op-sheet.is-open{opacity:1;visibility:visible;pointer-events:auto;transform:none;transition:opacity .25s ease,transform .4s cubic-bezier(.2,.9,.25,1),visibility 0s}
+.op-phone .op-sheet-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.op-phone .op-sheet-kicker{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.op-phone .op-sheet-close{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:var(--muted);background:var(--surface-2);transition:color .2s}
+.op-phone .op-sheet-close:hover{color:var(--fg)}
+.op-phone .op-sheet-field{display:flex;align-items:center;height:46px;padding:0 14px;border-radius:14px;background:var(--surface-2);border:1px solid transparent;transition:border-color .2s}
+.op-phone .op-sheet-field:focus-within{border-color:var(--accent)}
+.op-phone .op-sheet-input{flex:1;min-width:0;border:0;outline:0;background:transparent;font:inherit;font-size:15px;color:var(--fg)}
+.op-phone .op-sheet-input::placeholder{color:var(--muted)}
+.op-phone:has(.op-sheet.is-open) .op-canvas,.op-phone:has(.op-sheet.is-open) .op-head{opacity:.3;filter:blur(1.5px)}
+.op-phone:has(.op-sheet.is-open) .op-fab .center-icon-slot{transform:scale(.86) rotate(-10deg)}
+.op-phone .op-nav{position:absolute;left:0;right:0;bottom:0;height:calc(var(--op-gest) + var(--op-nav-h));padding:0 0 var(--op-gest);z-index:4;display:grid;grid-template-columns:1fr 1fr 76px 1fr 1fr;align-items:stretch;transition:left .45s cubic-bezier(.2,.8,.2,1),right .45s cubic-bezier(.2,.8,.2,1),bottom .45s cubic-bezier(.2,.8,.2,1),height .45s cubic-bezier(.2,.8,.2,1),padding .45s cubic-bezier(.2,.8,.2,1)}
+.op-phone .op-nav::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--surface);transition:background .3s,border-radius .45s cubic-bezier(.2,.8,.2,1)}
+.op-phone .op-nav-gap{pointer-events:none}
+.op-phone .op-tab{position:relative;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--muted);font-size:11.5px;font-weight:500;letter-spacing:.01em;transition:color .25s}
+.op-phone .op-tab:focus-visible{outline:2px solid var(--accent);outline-offset:-4px;border-radius:12px}
+.op-phone .op-tab.is-active{color:var(--fg)}
+.op-phone .op-tab-ico{position:relative;isolation:isolate;display:grid;place-items:center;width:56px;height:30px;border-radius:15px;transition:all .3s cubic-bezier(.2,.8,.2,1)}
+.op-phone .op-tab-ico::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:var(--accent-soft);opacity:0;transform:scaleX(.4);transition:all .35s cubic-bezier(.2,.8,.2,1)}
+.op-phone .op-tab-lbl{line-height:1;transition:all .25s}
+.op-phone .op-tab::after{content:"";position:absolute;opacity:0;transition:all .35s cubic-bezier(.2,.8,.2,1)}
+.op-phone .op-fab{position:absolute;left:50%;z-index:5;width:var(--op-fab);height:var(--op-fab);margin-left:calc(var(--op-fab) / -2);bottom:calc(var(--op-gest) + var(--op-nav-h) - var(--op-fab) / 2 + 8px);border-radius:50%;display:grid;place-items:center;background:var(--accent);color:var(--accent-fg);box-shadow:var(--fab-shadow);transition:bottom .45s cubic-bezier(.2,.8,.2,1),width .45s cubic-bezier(.2,.8,.2,1),height .45s cubic-bezier(.2,.8,.2,1),margin .45s cubic-bezier(.2,.8,.2,1),box-shadow .3s,transform .15s,border-radius .45s}
+.op-phone .op-fab:active{transform:scale(.94)}
+.op-phone .op-fab:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+.op-phone .op-fab .center-icon-slot{display:grid;place-items:center;width:26px;height:26px;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.op-phone .op-fab .center-icon-slot svg{width:26px;height:26px}
+.op-phone .op-gesture{position:absolute;left:50%;bottom:8px;width:108px;height:4px;margin-left:-54px;border-radius:2px;background:var(--fg);opacity:.38;z-index:7;pointer-events:none}
+.op-phone[data-lang="m3"]{--op-nav-h:80px;--op-fab:56px}
+.op-phone[data-lang="m3"] .op-head{padding-top:30px}
+.op-phone[data-lang="m3"] .op-title{font-size:30px;font-weight:500}
+.op-phone[data-lang="m3"] .op-orb{border-radius:24px}
+.op-phone[data-lang="m3"] .op-orb{box-shadow:0 0 0 14px var(--surface-2)}
+.op-phone[data-lang="m3"] .op-orb::before{border-color:transparent}
+.op-phone[data-lang="m3"] .op-nav::before{background:var(--surface-2)}
+.op-phone[data-lang="m3"] .op-tab{padding-top:2px}
+.op-phone[data-lang="m3"] .op-tab.is-active .op-tab-ico::before{opacity:1;transform:none}
+.op-phone[data-lang="m3"] .op-tab.is-active .op-tab-lbl{font-weight:700}
+.op-phone[data-lang="m3"] .op-fab{bottom:calc(var(--op-gest) + var(--op-nav-h) - 20px)}
+.op-phone[data-lang="m3"] .op-sheet{border:0;border-radius:28px;background:var(--surface-2)}
+.op-phone[data-lang="m3"] .op-sheet-field{background:var(--surface);border-radius:999px}
+.op-phone[data-lang="m3"] .op-sheet-close{background:var(--surface)}
+.op-phone[data-lang="cradle"]{--op-nav-h:64px;--op-fab:58px}
+.op-phone[data-lang="cradle"] .op-head{align-items:center;text-align:center;padding-top:20px}
+.op-phone[data-lang="cradle"] .op-title{font-size:23px}
+.op-phone[data-lang="cradle"] .op-orb{width:76px;height:38px;border-radius:0 0 38px 38px}
+.op-phone[data-lang="cradle"] .op-orb::before{inset:-10px;border-radius:0 0 48px 48px;border-top-color:transparent}
+.op-phone[data-lang="cradle"] .op-nav::after{content:"";position:absolute;left:0;right:0;top:-1px;bottom:0;z-index:-2;background:var(--border);-webkit-mask:radial-gradient(circle at 50% -3px,transparent 36px,#000 37px);mask:radial-gradient(circle at 50% -3px,transparent 36px,#000 37px)}
+.op-phone[data-lang="cradle"] .op-nav::before{-webkit-mask:radial-gradient(circle at 50% -4px,transparent 37px,#000 38px);mask:radial-gradient(circle at 50% -4px,transparent 37px,#000 38px)}
+.op-phone[data-lang="cradle"] .op-tab.is-active{color:var(--accent)}
+.op-phone[data-lang="cradle"] .op-tab.is-active .op-tab-lbl{font-weight:700}
+.op-phone[data-lang="cradle"] .op-tab::after{top:0;left:50%;width:20px;height:3px;margin-left:-10px;border-radius:0 0 3px 3px;background:var(--accent);transform:scaleX(0)}
+.op-phone[data-lang="cradle"] .op-tab.is-active::after{opacity:1;transform:none}
+.op-phone[data-lang="cradle"] .op-fab{bottom:calc(var(--op-gest) + var(--op-nav-h) - var(--op-fab) / 2 + 4px)}
+.op-phone[data-lang="cradle"] .op-sheet{border-radius:24px 24px 18px 18px}
+.op-phone[data-lang="zen"]{--op-nav-h:62px;--op-fab:50px}
+.op-phone[data-lang="zen"] .op-head{padding-top:34px;gap:8px}
+.op-phone[data-lang="zen"] .op-greet{font-size:10.5px;text-transform:uppercase;letter-spacing:.22em}
+.op-phone[data-lang="zen"] .op-title{font-size:22px;font-weight:400;letter-spacing:.005em}
+.op-phone[data-lang="zen"] .op-orb{width:52px;height:52px;background:transparent;border:1px solid var(--border)}
+.op-phone[data-lang="zen"] .op-orb::before{border-color:transparent}
+.op-phone[data-lang="zen"] .op-orb::after{width:6px;height:6px;margin:-3px 0 0 -3px}
+.op-phone[data-lang="zen"] .op-canvas-label{font-weight:400;font-size:16px;letter-spacing:.04em}
+.op-phone[data-lang="zen"] .op-nav::before{background:var(--bg);border-top:1px solid var(--border)}
+.op-phone[data-lang="zen"] .op-tab{gap:5px;padding-bottom:6px;font-weight:400;font-size:10.5px;letter-spacing:.04em}
+.op-phone[data-lang="zen"] .op-tab-ico{height:22px}
+.op-phone[data-lang="zen"] .op-tab::after{bottom:4px;left:50%;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--accent);transform:scale(0)}
+.op-phone[data-lang="zen"] .op-tab.is-active::after{opacity:1;transform:none}
+.op-phone[data-lang="zen"] .op-fab{box-shadow:0 0 0 6px var(--bg),0 0 0 7px var(--border);bottom:calc(var(--op-gest) + var(--op-nav-h) - var(--op-fab) / 2 + 4px)}
+.op-phone[data-lang="zen"] .op-sheet{box-shadow:none;border-radius:14px;background:var(--bg)}
+.op-phone[data-lang="zen"] .op-sheet-field{background:transparent;border:0;border-bottom:1px solid var(--border);border-radius:0;padding:0 2px}
+.op-phone[data-lang="zen"] .op-sheet-field:focus-within{border-bottom-color:var(--accent)}
+.op-phone[data-lang="zen"] .op-sheet-close{background:transparent}
+.op-phone[data-lang="pill"]{--op-nav-h:64px;--op-fab:60px}
+.op-phone[data-lang="pill"] .op-greet{padding:5px 11px;border-radius:999px;background:var(--surface-2);color:var(--fg);font-size:11.5px}
+.op-phone[data-lang="pill"] .op-title{font-size:27px}
+.op-phone[data-lang="pill"] .op-orb{width:92px;height:44px;border-radius:999px}
+.op-phone[data-lang="pill"] .op-orb::before{inset:-12px;border-radius:999px}
+.op-phone[data-lang="pill"] .op-nav{left:16px;right:16px;bottom:calc(var(--op-gest) + 8px);height:var(--op-nav-h);padding:0 6px;grid-template-columns:1fr 1fr 72px 1fr 1fr}
+.op-phone[data-lang="pill"] .op-nav::before{border-radius:999px;border:1px solid var(--border);box-shadow:var(--shadow)}
+.op-phone[data-lang="pill"] .op-tab{gap:3px;font-size:10.5px}
+.op-phone[data-lang="pill"] .op-tab-ico{height:24px}
+.op-phone[data-lang="pill"] .op-tab::after{inset:8px 2px;z-index:-1;border-radius:999px;background:var(--accent-soft);transform:scale(.75)}
+.op-phone[data-lang="pill"] .op-tab.is-active::after{opacity:1;transform:none}
+.op-phone[data-lang="pill"] .op-tab.is-active .op-tab-ico{color:var(--accent)}
+.op-phone[data-lang="pill"] .op-tab.is-active .op-tab-lbl{font-weight:600}
+.op-phone[data-lang="pill"] .op-tab{isolation:isolate}
+.op-phone[data-lang="pill"] .op-fab{bottom:calc(var(--op-gest) + 8px + var(--op-nav-h) - var(--op-fab) / 2 + 12px);background:radial-gradient(circle at 34% 28%,color-mix(in srgb,var(--accent-fg) 24%,var(--accent)) 0%,var(--accent) 62%);box-shadow:0 0 0 5px var(--bg),var(--fab-shadow)}
+.op-phone[data-lang="pill"] .op-sheet{border-radius:26px;bottom:calc(var(--op-gest) + var(--op-nav-h) + 58px)}
+.op-phone[data-lang="pill"] .op-sheet-field{border-radius:999px}
+.op-phone[data-lang="tactile"]{--op-nav-h:64px;--op-fab:58px}
+.op-phone[data-lang="tactile"] .op-title{font-weight:700;text-decoration:underline;text-decoration-color:var(--accent);text-decoration-thickness:4px;text-underline-offset:6px;text-decoration-skip-ink:none}
+.op-phone[data-lang="tactile"] .op-greet{color:var(--fg);font-weight:600}
+.op-phone[data-lang="tactile"] .op-orb{border-radius:20px;border:1.5px solid var(--fg);box-shadow:3px 3px 0 var(--fg)}
+.op-phone[data-lang="tactile"] .op-orb::before{border:1.5px dashed var(--border);border-radius:30px}
+.op-phone[data-lang="tactile"] .op-orb::after{border:1.5px solid var(--fg);width:12px;height:12px;margin:-6px 0 0 -6px}
+.op-phone[data-lang="tactile"] .op-nav{left:12px;right:12px;bottom:calc(var(--op-gest) + 8px);height:var(--op-nav-h);padding:0 4px;grid-template-columns:1fr 1fr 74px 1fr 1fr}
+.op-phone[data-lang="tactile"] .op-nav::before{border-radius:20px;border:1.5px solid var(--fg);box-shadow:3px 3px 0 var(--fg)}
+.op-phone[data-lang="tactile"] .op-tab{color:var(--muted);font-size:10.5px;font-weight:600}
+.op-phone[data-lang="tactile"] .op-tab-ico{width:46px;height:28px;border-radius:9px}
+.op-phone[data-lang="tactile"] .op-tab-ico::before{border:1.5px solid var(--fg);box-shadow:2px 2px 0 var(--fg);transform:translate(-2px,-2px) scale(.85)}
+.op-phone[data-lang="tactile"] .op-tab.is-active{color:var(--fg)}
+.op-phone[data-lang="tactile"] .op-tab.is-active .op-tab-ico::before{opacity:1;transform:none}
+.op-phone[data-lang="tactile"] .op-fab{border:1.5px solid var(--fg);box-shadow:3px 3px 0 var(--fg);bottom:calc(var(--op-gest) + 8px + var(--op-nav-h) - var(--op-fab) / 2 + 14px)}
+.op-phone[data-lang="tactile"] .op-fab:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--fg)}
+.op-phone[data-lang="tactile"] .op-sheet{border:1.5px solid var(--fg);box-shadow:4px 4px 0 var(--fg);border-radius:18px;bottom:calc(var(--op-gest) + var(--op-nav-h) + 58px)}
+.op-phone[data-lang="tactile"] .op-sheet-field{border:1.5px solid var(--fg);border-radius:12px;background:var(--bg)}
+.op-phone[data-lang="tactile"] .op-sheet-close{border:1.5px solid var(--fg)}
+@media (prefers-reduced-motion:reduce){.op-phone,.op-phone *,.op-phone *::before,.op-phone *::after{transition:none!important}}
+
+/* === NEON SCOPED SHELL CSS === */
+.ne-phone{width:100%;height:612px;position:relative;overflow:hidden;background:var(--bg);color:var(--fg);font-family:var(--font-body);display:flex;flex-direction:column;transition:background .22s ease,color .22s ease;user-select:none}
+.ne-phone::before{content:'';position:absolute;top:-70px;left:50%;transform:translateX(-50%);width:260px;height:180px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--accent) 11%,transparent) 0%,transparent 72%);pointer-events:none;transition:opacity .25s ease}
+.ne-phone[data-lang='zen']::before,.ne-phone[data-lang='tactile']::before{opacity:0}
+.ne-status{height:30px;padding:0 18px;display:flex;align-items:center;justify-content:space-between;font-size:11px;font-weight:600;letter-spacing:.01em;color:var(--fg);opacity:.86;position:relative;z-index:4;flex-shrink:0}
+.ne-cam{width:11px;height:11px;border-radius:50%;background:color-mix(in srgb,var(--fg) 16%,var(--bg));border:1px solid color-mix(in srgb,var(--fg) 10%,transparent);position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
+.ne-sicons{display:flex;align-items:center;gap:5px}
+.ne-header{padding:14px 20px 6px;display:flex;align-items:center;justify-content:space-between;position:relative;z-index:2;flex-shrink:0}
+.ne-brand{font-family:var(--font-display);font-size:19px;font-weight:700;letter-spacing:-.02em;color:var(--fg);line-height:1.15}
+.ne-date{font-size:11px;color:var(--muted);font-weight:500;margin-top:2px}
+.ne-dot-pill{display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border-radius:999px;background:var(--surface);border:1px solid var(--border);font-size:10.5px;font-weight:600;color:var(--muted)}
+.ne-dot-pill i{width:6px;height:6px;border-radius:50%;background:var(--accent);display:inline-block}
+.ne-canvas{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px 24px 36px;text-align:center;position:relative;z-index:1}
+.ne-canvas-ring{width:46px;height:46px;border-radius:50%;border:1px dashed var(--border);display:flex;align-items:center;justify-content:center;color:var(--muted);margin-bottom:10px;opacity:.65;transition:all .2s ease}
+.ne-canvas-label{font-family:var(--font-display);font-size:14px;font-weight:600;color:var(--fg);opacity:.78;letter-spacing:-.01em}
+.ne-canvas-sub{font-size:11.5px;color:var(--muted);margin-top:3px;max-width:200px;line-height:1.4;opacity:.8}
+.ne-sheet{position:absolute;left:14px;right:14px;bottom:98px;background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:12px 14px;box-shadow:0 14px 34px rgba(0,0,0,.22);z-index:8;opacity:0;transform:translateY(16px) scale(.97);pointer-events:none;transition:all .2s cubic-bezier(.22,1,.36,1)}
+.ne-sheet.is-open{opacity:1;transform:translateY(0) scale(1);pointer-events:auto}
+.ne-sheet-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.ne-sheet-title{font-family:var(--font-display);font-size:12.5px;font-weight:700;color:var(--fg)}
+.ne-sheet-close{background:transparent;border:none;color:var(--muted);cursor:pointer;font-size:14px;line-height:1;padding:2px 4px}
+.ne-sheet-input{width:100%;background:var(--bg);color:var(--fg);border:1px solid var(--border);border-radius:11px;padding:8px 10px;font-size:12px;font-family:var(--font-body);outline:none}
+.ne-sheet-input:focus{border-color:var(--accent)}
+.ne-sheet-actions{display:flex;gap:6px;margin-top:8px}
+.ne-sbtn{flex:1;padding:6px 8px;border-radius:9px;border:1px solid var(--border);background:var(--surface-2);color:var(--fg);font-size:11px;font-weight:600;cursor:pointer;font-family:var(--font-body)}
+.ne-sbtn-pri{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.ne-nav-wrap{position:relative;flex-shrink:0;z-index:6;transition:all .22s ease}
+.ne-cradle-svg{display:none;position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.ne-nav-inner{position:relative;z-index:2;display:grid;grid-template-columns:1fr 1fr 68px 1fr 1fr;align-items:center;height:64px;padding:0 6px}
+.ne-tab{background:transparent;border:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;color:var(--muted);font-family:var(--font-body);padding:4px 2px;position:relative;transition:color .16s ease}
+.ne-tab-ic{width:42px;height:26px;border-radius:999px;display:flex;align-items:center;justify-content:center;transition:background .18s ease,transform .16s ease}
+.ne-tab-lb{font-size:10px;font-weight:600;letter-spacing:.01em;line-height:1}
+.ne-tab.is-active{color:var(--fg)}
+.ne-tab-dot{display:none;width:4px;height:4px;border-radius:50%;background:var(--accent);margin-top:1px}
+.ne-fab{position:absolute;left:50%;top:-22px;transform:translateX(-50%);width:54px;height:54px;border-radius:50%;border:none;background:var(--accent);color:var(--accent-fg);display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:7;box-shadow:var(--fab-shadow);transition:transform .16s cubic-bezier(.22,1,.36,1),box-shadow .2s ease,border-radius .2s ease,top .2s ease}
+.ne-fab:hover{transform:translateX(-50%) scale(1.05)}
+.ne-fab:active{transform:translateX(-50%) scale(.94)}
+.ne-fab .center-icon-slot{display:inline-flex;align-items:center;justify-content:center;line-height:0}
+.ne-gesture{height:18px;display:flex;align-items:center;justify-content:center;background:var(--surface);position:relative;z-index:6;transition:background .2s ease}
+.ne-gesture span{width:96px;height:4px;border-radius:999px;background:color-mix(in srgb,var(--fg) 26%,transparent)}
+
+/* LANG 1: Material 3 */
+.ne-phone[data-lang='m3'] .ne-nav-wrap{background:var(--surface);border-top:1px solid color-mix(in srgb,var(--border) 60%,transparent)}
+.ne-phone[data-lang='m3'] .ne-tab.is-active .ne-tab-ic{background:var(--accent-soft);color:var(--accent)}
+.ne-phone[data-lang='m3'] .ne-tab.is-active{color:var(--fg)}
+.ne-phone[data-lang='m3'] .ne-fab{top:-24px;width:54px;height:54px;border-radius:50%;box-shadow:0 0 0 4px var(--bg),var(--fab-shadow)}
+
+/* LANG 2: Notched Cradle Native */
+.ne-phone[data-lang='cradle'] .ne-nav-wrap{background:transparent;height:66px}
+.ne-phone[data-lang='cradle'] .ne-cradle-svg{display:block}
+.ne-phone[data-lang='cradle'] .ne-nav-inner{height:66px;padding-top:4px}
+.ne-phone[data-lang='cradle'] .ne-tab.is-active{color:var(--accent)}
+.ne-phone[data-lang='cradle'] .ne-tab.is-active .ne-tab-ic{transform:translateY(-1px)}
+.ne-phone[data-lang='cradle'] .ne-fab{top:-26px;width:54px;height:54px;border-radius:50%;box-shadow:var(--fab-shadow)}
+.ne-phone[data-lang='cradle'] .ne-gesture{background:var(--surface)}
+
+/* LANG 3: Calm Zen / Minimal Flat */
+.ne-phone[data-lang='zen'] .ne-nav-wrap{background:var(--bg);border-top:1px solid var(--border)}
+.ne-phone[data-lang='zen'] .ne-gesture{background:var(--bg)}
+.ne-phone[data-lang='zen'] .ne-tab.is-active{color:var(--accent)}
+.ne-phone[data-lang='zen'] .ne-tab.is-active .ne-tab-dot{display:block}
+.ne-phone[data-lang='zen'] .ne-fab{top:-22px;width:50px;height:50px;box-shadow:0 0 0 5px var(--bg),0 0 0 6px var(--border)}
+.ne-phone[data-lang='zen'] .ne-dot-pill{background:transparent}
+
+/* LANG 4: Floating Pill Dock */
+.ne-phone[data-lang='pill'] .ne-nav-wrap{margin:0 12px 6px;background:var(--surface);border:1px solid var(--border);border-radius:999px;box-shadow:var(--shadow)}
+.ne-phone[data-lang='pill'] .ne-nav-inner{height:58px;grid-template-columns:1fr 1fr 62px 1fr 1fr;padding:0 8px}
+.ne-phone[data-lang='pill'] .ne-tab-ic{width:38px;height:24px}
+.ne-phone[data-lang='pill'] .ne-tab.is-active .ne-tab-ic{background:var(--accent-soft);color:var(--accent)}
+.ne-phone[data-lang='pill'] .ne-fab{top:-18px;width:52px;height:52px;box-shadow:0 0 0 4px var(--bg),var(--fab-shadow)}
+.ne-phone[data-lang='pill'] .ne-gesture{background:transparent}
+.ne-phone[data-lang='pill'] .ne-sheet{bottom:104px}
+
+/* LANG 5: Tactile Neo-Soft */
+.ne-phone[data-lang='tactile'] .ne-nav-wrap{margin:0 10px 6px;background:var(--surface);border:1.5px solid color-mix(in srgb,var(--fg) 75%,var(--border));border-radius:18px;box-shadow:0 3px 0 color-mix(in srgb,var(--fg) 22%,transparent)}
+.ne-phone[data-lang='tactile'] .ne-nav-inner{height:60px}
+.ne-phone[data-lang='tactile'] .ne-tab.is-active .ne-tab-ic{background:var(--accent-soft);color:var(--accent);border:1.5px solid var(--accent)}
+.ne-phone[data-lang='tactile'] .ne-fab{top:-24px;width:54px;height:54px;border:1.5px solid color-mix(in srgb,var(--fg) 80%,transparent);box-shadow:0 4px 0 color-mix(in srgb,var(--fg) 35%,transparent)}
+.ne-phone[data-lang='tactile'] .ne-fab:active{top:-21px;box-shadow:0 1px 0 color-mix(in srgb,var(--fg) 35%,transparent)}
+.ne-phone[data-lang='tactile'] .ne-gesture{background:transparent}
+.ne-phone[data-lang='tactile'] .ne-dot-pill{border-width:1.5px;border-color:color-mix(in srgb,var(--fg) 35%,var(--border))}
+</style>
+</head>
+<body>
+<div class="studio">
+  <!-- 3-Layer Theme & System Picker -->
+  <div class="panel">
+    <div class="layer-row">
+      <div class="layer-hd">
+        <span class="ltag"><span class="lnum">1</span> Design Language <span id="lang-desc" style="font-weight:500;text-transform:none;letter-spacing:0;opacity:.85"></span></span>
+        <div class="seg" id="view-seg">
+          <button class="sb on" data-v="both">Side-by-Side</button>
+          <button class="sb" data-v="opus">Opus</button>
+          <button class="sb" data-v="neon">Neon</button>
+        </div>
+      </div>
+      <div class="pills" id="lang-pills"></div>
+    </div>
+
+    <div class="layer-row">
+      <div class="layer-hd">
+        <span class="ltag"><span class="lnum">2</span> Color Scheme</span>
+        <div class="seg" id="mode-seg">
+          <button class="sb on" data-m="dark">Dark</button>
+          <button class="sb" data-m="light">Light</button>
+        </div>
+      </div>
+      <div class="pills" id="scheme-pills"></div>
+    </div>
+
+    <div class="layer-row">
+      <div class="layer-hd">
+        <span class="ltag"><span class="lnum">3</span> Typography</span>
+        <span class="ph-hint">Tap any tab or the floating center circle on either phone</span>
+      </div>
+      <div class="pills" id="font-pills"></div>
+    </div>
+  </div>
+
+  <!-- Live Android Phone Comparison Stage -->
+  <div class="stage" id="stage">
+    <div class="phone-col" id="col-opus">
+      <div class="phone-meta">
+        <span class="who"><span class="wdot wdot-op"></span>Claude Opus 5.5</span>
+        <span class="ph-hint">Tap center orb to test</span>
+      </div>
+      <div class="bezel">
+        <div class="screen-clip">
+          <div class="op-phone" id="phone-opus" data-lang="m3"><div class="op-status"><span class="op-time">9:41</span><span class="op-punch" aria-hidden="true"></span><span class="op-sys" aria-hidden="true"><svg viewBox="0 0 16 12" width="15" height="11" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx=".8"/><rect x="4.3" y="5.5" width="3" height="6.5" rx=".8"/><rect x="8.6" y="3" width="3" height="9" rx=".8"/><rect x="12.9" y="0" width="3" height="12" rx=".8" opacity=".35"/></svg><svg viewBox="0 0 16 12" width="15" height="11" fill="currentColor"><path d="M8 12 0 3.2A11.6 11.6 0 0 1 16 3.2z"/></svg><svg viewBox="0 0 26 12" width="24" height="11" fill="none" stroke="currentColor"><rect x=".6" y=".6" width="21.8" height="10.8" rx="3" stroke-width="1.2" opacity=".45"/><rect x="2.4" y="2.4" width="14.5" height="7.2" rx="1.6" fill="currentColor" stroke="none"/><path d="M24.4 4.2v3.6" stroke-width="1.6" stroke-linecap="round" opacity=".45"/></svg></span></div><header class="op-head"><p class="op-greet">Thursday, 11 December</p><h1 class="op-title">Meal Nudge</h1></header><main class="op-canvas"><div class="op-anchor"><span class="op-orb" aria-hidden="true"></span><div class="op-copy"><p class="op-canvas-label">Home</p><p class="op-canvas-hint">Nothing needs you right now.</p></div></div></main><div class="op-sheet" role="dialog" aria-label="Quick note"><div class="op-sheet-top"><span class="op-sheet-kicker">Quick note</span><button class="op-sheet-close" type="button" aria-label="Close"><svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5.5 5.5l9 9M14.5 5.5l-9 9"/></svg></button></div><label class="op-sheet-field"><input class="op-sheet-input" type="text" placeholder="What did you just eat?" autocomplete="off"></label></div><nav class="op-nav" aria-label="Primary"><button class="op-tab is-active" type="button" data-tab="home" aria-label="Home"><span class="op-tab-ico"><svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 9 10 3.8 16.5 9v6.8a1.2 1.2 0 0 1-1.2 1.2H12.5v-4.3h-5V17H4.7a1.2 1.2 0 0 1-1.2-1.2z"/></svg></span><span class="op-tab-lbl">Home</span></button><button class="op-tab" type="button" data-tab="meals" aria-label="Meals"><span class="op-tab-ico"><svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="10.5" r="5.5"/><circle cx="12" cy="10.5" r="2.4"/><path d="M3 3.5v3.3a1.3 1.3 0 0 0 2.6 0V3.5M4.3 8.2v8.3"/></svg></span><span class="op-tab-lbl">Meals</span></button><span class="op-nav-gap" aria-hidden="true"></span><button class="op-tab" type="button" data-tab="insights" aria-label="Insights"><span class="op-tab-ico"><svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 16.5h14"/><path d="M5.5 13.5v-3M10 13.5v-8M14.5 13.5V9"/></svg></span><span class="op-tab-lbl">Insights</span></button><button class="op-tab" type="button" data-tab="settings" aria-label="Settings"><span class="op-tab-ico"><svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 6h7.5M15 6h1.5M3.5 14h1.5M9 14h7.5"/><circle cx="13" cy="6" r="2"/><circle cx="7" cy="14" r="2"/></svg></span><span class="op-tab-lbl">Settings</span></button></nav><button class="op-fab" type="button" aria-label="Quick add"><span class="center-icon-slot"></span></button><div class="op-gesture" aria-hidden="true"></div></div>
+        </div>
+      </div>
+      <div class="phil">A breathing, almost-empty canvas where a single orbiting dot quietly marks your place, so every design language reveals itself through the bar, the center circle, and nothing else.</div>
+    </div>
+
+    <div class="phone-col" id="col-neon">
+      <div class="phone-meta">
+        <span class="who"><span class="wdot wdot-ne"></span>Gemini 4 Neon</span>
+        <span class="ph-hint">Tap center orb to test</span>
+      </div>
+      <div class="bezel">
+        <div class="screen-clip">
+          <div class="ne-phone" id="phone-neon" data-lang="m3"><div class="ne-status"><span>9:41</span><span class="ne-cam" aria-hidden="true"></span><span class="ne-sicons"><svg width="13" height="11" viewBox="0 0 14 11" fill="currentColor"><rect x="0" y="7" width="2.4" height="4" rx=".6"/><rect x="3.8" y="5" width="2.4" height="6" rx=".6"/><rect x="7.6" y="2.5" width="2.4" height="8.5" rx=".6"/><rect x="11.4" y="0" width="2.4" height="11" rx=".6"/></svg><svg width="13" height="11" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M1.5 4.2a9.8 9.8 0 0 1 13 0"/><path d="M4.4 7.1a5.6 5.6 0 0 1 7.2 0"/><circle cx="8" cy="10" r="1" fill="currentColor" stroke="none"/></svg><svg width="19" height="11" viewBox="0 0 22 11" fill="none"><rect x=".75" y=".75" width="17.5" height="9.5" rx="2.2" stroke="currentColor" stroke-width="1.3"/><rect x="2.6" y="2.6" width="12" height="5.8" rx="1" fill="currentColor"/><rect x="19.4" y="3.4" width="1.8" height="4.2" rx=".7" fill="currentColor"/></svg></span></div><div class="ne-header"><div><div class="ne-brand">Meal Nudge</div><div class="ne-date">Fri, Dec 11</div></div><div class="ne-dot-pill"><i></i>Calm</div></div><div class="ne-canvas"><div class="ne-canvas-ring"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" stroke-dasharray="3 4"/></svg></div><div class="ne-canvas-label">Home</div><div class="ne-canvas-sub">Blank canvas — tap tabs or the center orb to preview</div></div><div class="ne-sheet" role="dialog" aria-label="Quick input preview"><div class="ne-sheet-top"><span class="ne-sheet-title">Quick Check-In</span><button type="button" class="ne-sheet-close" aria-label="Close">✕</button></div><input class="ne-sheet-input" type="text" placeholder="What did you eat? (optional)" /><div class="ne-sheet-actions"><button type="button" class="ne-sbtn">Later</button><button type="button" class="ne-sbtn">Skipped</button><button type="button" class="ne-sbtn ne-sbtn-pri">Ate</button></div></div><div class="ne-nav-wrap"><svg class="ne-cradle-svg" viewBox="0 0 320 66" preserveAspectRatio="none" aria-hidden="true"><path d="M0,0 L114,0 C124,0 127,4 131,14 C136,27 146,35 160,35 C174,35 184,27 189,14 C193,4 196,0 206,0 L320,0 L320,66 L0,66 Z" fill="var(--surface)"/><path d="M0,0.6 L114,0.6 C124,0.6 127,4.5 131,14.5 C136,27.5 146,35.5 160,35.5 C174,35.5 184,27.5 189,14.5 C193,4.5 196,0.6 206,0.6 L320,0.6" fill="none" stroke="var(--border)" stroke-width="1"/></svg><button type="button" class="ne-fab" aria-label="Quick log"><span class="center-icon-slot"></span></button><nav class="ne-nav-inner" aria-label="Bottom navigation"><button type="button" class="ne-tab is-active" data-tab="home"><span class="ne-tab-ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5.5 9.5V20a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1V9.5"/></svg></span><span class="ne-tab-lb">Home</span><span class="ne-tab-dot"></span></button><button type="button" class="ne-tab" data-tab="meals"><span class="ne-tab-ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16a8 8 0 0 1-16 0Z"/><path d="M7 19h10"/><path d="M9 7.5c0-1 .8-1.5.8-2.5"/><path d="M15 7.5c0-1 .8-1.5.8-2.5"/></svg></span><span class="ne-tab-lb">Meals</span><span class="ne-tab-dot"></span></button><div aria-hidden="true"></div><button type="button" class="ne-tab" data-tab="insights"><span class="ne-tab-ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18V12"/><path d="M10 18V6"/><path d="M16 18v-8"/><path d="M22 18v-5"/></svg></span><span class="ne-tab-lb">Insights</span><span class="ne-tab-dot"></span></button><button type="button" class="ne-tab" data-tab="settings"><span class="ne-tab-ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.2a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.2a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3h.1a1.6 1.6 0 0 0 .9-1.5V3a2 2 0 1 1 4 0v.2a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8v.1a1.6 1.6 0 0 0 1.5.9H21a2 2 0 1 1 0 4h-.2a1.6 1.6 0 0 0-1.4 1Z"/></svg></span><span class="ne-tab-lb">Settings</span><span class="ne-tab-dot"></span></button></nav></div><div class="ne-gesture"><span></span></div></div>
+        </div>
+      </div>
+      <div class="phil">Spatial calm with an atmospheric blank canvas, sculpted bottom-bar geometries across all 5 languages, and a buoyant center input orb.</div>
+    </div>
+  </div>
+
+  <!-- 15 Creative Center-Button Input Icons -->
+  <div class="panel" id="icon-studio">
+    <div class="layer-hd">
+      <span class="ltag"><span class="lnum">★</span> 15 Center Input Icons (Live Preview in Center Circle)</span>
+      <div class="seg" id="ic-filter">
+        <button class="sb on" data-c="all">All (15)</button>
+        <button class="sb" data-c="food">Food (5)</button>
+        <button class="sb" data-c="calm">Calm (5)</button>
+        <button class="sb" data-c="capture">Capture (5)</button>
+      </div>
+    </div>
+    <div class="ic-grid" id="ic-grid"></div>
+    <div class="ic-detail" id="ic-detail"></div>
+  </div>
+
+  <!-- Active Selection Recipe Bar -->
+  <div class="panel">
+    <div class="recipe">
+      <span class="ltag">Current Selection</span>
+      <div class="rchips" id="recipe-chips"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const CFG = {"langs":[{"id":"m3","name":"Material 3","desc":"Tonal bar, active pill & soft FAB"},{"id":"cradle","name":"Notched Cradle","desc":"Sculpted valley cradling the center orb"},{"id":"zen","name":"Calm Zen","desc":"Flat hairline bar & double-ring circle"},{"id":"pill","name":"Floating Pill","desc":"Detached capsule dock & hovering orb"},{"id":"tactile","name":"Tactile Neo-Soft","desc":"Crisp 1.5px outlines & snappy offset shadow"}],"schemes":[{"id":"sage","name":"Warm Sage","swatch":["#4D7C5B","#F6F5F0"],"light":{"bg":"#F6F5F0","surface":"#FFFFFF","surface2":"#ECEAE1","fg":"#1E241E","muted":"#687366","accent":"#4D7C5B","accentFg":"#FFFFFF","accentSoft":"#DCE8DF","border":"#DFDCD0","shadow":"0 8px 24px rgba(30,36,30,0.09)","fabShadow":"0 8px 20px rgba(77,124,91,0.34)"},"dark":{"bg":"#121613","surface":"#1A201C","surface2":"#232B25","fg":"#ECF0EC","muted":"#92A094","accent":"#7BB68D","accentFg":"#0C1810","accentSoft":"rgba(123,182,141,0.18)","border":"#2B352D","shadow":"0 10px 28px rgba(0,0,0,0.42)","fabShadow":"0 8px 22px rgba(123,182,141,0.28)"}},{"id":"terracotta","name":"Terracotta","swatch":["#C86242","#FAF5EE"],"light":{"bg":"#FAF5EE","surface":"#FFFDF9","surface2":"#F2E8DC","fg":"#2A1F1A","muted":"#7C695E","accent":"#C86242","accentFg":"#FFFFFF","accentSoft":"#F6DFD5","border":"#E5D8C9","shadow":"0 8px 24px rgba(42,31,26,0.09)","fabShadow":"0 8px 20px rgba(200,98,66,0.34)"},"dark":{"bg":"#181310","surface":"#221B17","surface2":"#2C231E","fg":"#F5ECE5","muted":"#A89589","accent":"#E38162","accentFg":"#1F0F09","accentSoft":"rgba(227,129,98,0.18)","border":"#362B25","shadow":"0 10px 28px rgba(0,0,0,0.44)","fabShadow":"0 8px 22px rgba(227,129,98,0.30)"}},{"id":"indigo","name":"Indigo Amber","swatch":["#D9822B","#161B2B"],"light":{"bg":"#F4F5FA","surface":"#FFFFFF","surface2":"#E7EAF5","fg":"#161B2E","muted":"#626B88","accent":"#D9822B","accentFg":"#FFFFFF","accentSoft":"#FBEAD8","border":"#DCE0EE","shadow":"0 8px 24px rgba(22,27,46,0.09)","fabShadow":"0 8px 20px rgba(217,130,43,0.34)"},"dark":{"bg":"#0E111B","surface":"#161B2B","surface2":"#1F263B","fg":"#EDF0FA","muted":"#8E99BA","accent":"#F2A949","accentFg":"#1C1204","accentSoft":"rgba(242,169,73,0.18)","border":"#28314A","shadow":"0 10px 28px rgba(0,0,0,0.48)","fabShadow":"0 8px 22px rgba(242,169,73,0.28)"}},{"id":"matcha","name":"Matcha Roast","swatch":["#6D8B3D","#201E19"],"light":{"bg":"#F5F6EF","surface":"#FCFDF9","surface2":"#E8ECDC","fg":"#23211B","muted":"#6F6D5D","accent":"#6D8B3D","accentFg":"#FFFFFF","accentSoft":"#E2EBCF","border":"#DCE0CE","shadow":"0 8px 24px rgba(35,33,27,0.09)","fabShadow":"0 8px 20px rgba(109,139,61,0.33)"},"dark":{"bg":"#161511","surface":"#201E19","surface2":"#2B2922","fg":"#F1F0E6","muted":"#9E9C8B","accent":"#9BBF5E","accentFg":"#151D08","accentSoft":"rgba(155,191,94,0.18)","border":"#36332B","shadow":"0 10px 28px rgba(0,0,0,0.44)","fabShadow":"0 8px 22px rgba(155,191,94,0.28)"}},{"id":"lavender","name":"Soft Lavender","swatch":["#765EC9","#F6F4FA"],"light":{"bg":"#F6F4FA","surface":"#FFFFFF","surface2":"#ECE7F6","fg":"#1F1B2C","muted":"#6E6685","accent":"#765EC9","accentFg":"#FFFFFF","accentSoft":"#E6DFF9","border":"#DFD9EE","shadow":"0 8px 24px rgba(31,27,44,0.09)","fabShadow":"0 8px 20px rgba(118,94,201,0.34)"},"dark":{"bg":"#14121C","surface":"#1D1A28","surface2":"#272336","fg":"#F1EEF9","muted":"#9C94B5","accent":"#A894F2","accentFg":"#150F2B","accentSoft":"rgba(168,148,242,0.18)","border":"#312C45","shadow":"0 10px 28px rgba(0,0,0,0.46)","fabShadow":"0 8px 22px rgba(168,148,242,0.28)"}},{"id":"mono","name":"Ink & Paper","swatch":["#18181B","#F7F7F5"],"light":{"bg":"#F7F7F5","surface":"#FFFFFF","surface2":"#ECECE8","fg":"#141413","muted":"#70706A","accent":"#18181B","accentFg":"#FFFFFF","accentSoft":"#E4E4E0","border":"#DCDCD5","shadow":"0 8px 24px rgba(20,20,19,0.09)","fabShadow":"0 8px 20px rgba(24,24,27,0.28)"},"dark":{"bg":"#0E0E0E","surface":"#181818","surface2":"#232323","fg":"#F4F4F2","muted":"#969690","accent":"#F4F4F2","accentFg":"#111111","accentSoft":"rgba(244,244,242,0.14)","border":"#2C2C2A","shadow":"0 10px 28px rgba(0,0,0,0.52)","fabShadow":"0 8px 22px rgba(244,244,242,0.18)"}},{"id":"teal","name":"Ocean Teal","swatch":["#1D828E","#F2F7F8"],"light":{"bg":"#F2F7F8","surface":"#FFFFFF","surface2":"#E2EFF1","fg":"#12262A","muted":"#5A767C","accent":"#1D828E","accentFg":"#FFFFFF","accentSoft":"#D4ECEF","border":"#D2E3E6","shadow":"0 8px 24px rgba(18,38,42,0.09)","fabShadow":"0 8px 20px rgba(29,130,142,0.34)"},"dark":{"bg":"#0E1719","surface":"#152226","surface2":"#1D2F34","fg":"#E9F4F6","muted":"#85A4AB","accent":"#4AC0CE","accentFg":"#061E22","accentSoft":"rgba(74,192,206,0.18)","border":"#253A40","shadow":"0 10px 28px rgba(0,0,0,0.46)","fabShadow":"0 8px 22px rgba(74,192,206,0.28)"}},{"id":"fig","name":"Sunset Fig","swatch":["#B54B6B","#FBF5F6"],"light":{"bg":"#FBF5F6","surface":"#FFFFFF","surface2":"#F3E4E7","fg":"#2A181D","muted":"#80636B","accent":"#B54B6B","accentFg":"#FFFFFF","accentSoft":"#F5DAE2","border":"#E8D3D8","shadow":"0 8px 24px rgba(42,24,29,0.09)","fabShadow":"0 8px 20px rgba(181,75,107,0.33)"},"dark":{"bg":"#191114","surface":"#24181D","surface2":"#302026","fg":"#F7ECEF","muted":"#AD8E98","accent":"#E07898","accentFg":"#220B12","accentSoft":"rgba(224,120,152,0.18)","border":"#3C2830","shadow":"0 10px 28px rgba(0,0,0,0.46)","fabShadow":"0 8px 22px rgba(224,120,152,0.28)"}}],"fonts":[{"id":"jakarta","name":"Plus Jakarta Sans","body":"'Plus Jakarta Sans', system-ui, sans-serif","display":"'Plus Jakarta Sans', system-ui, sans-serif"},{"id":"dmsans","name":"DM Sans","body":"'DM Sans', system-ui, sans-serif","display":"'DM Sans', system-ui, sans-serif"},{"id":"outfit","name":"Outfit","body":"'Outfit', system-ui, sans-serif","display":"'Outfit', system-ui, sans-serif"},{"id":"nunito","name":"Nunito","body":"'Nunito', system-ui, sans-serif","display":"'Nunito', system-ui, sans-serif"},{"id":"inter","name":"Inter","body":"'Inter', system-ui, sans-serif","display":"'Inter', system-ui, sans-serif"},{"id":"fraunces","name":"Fraunces + DM","body":"'DM Sans', system-ui, sans-serif","display":"'Fraunces', Georgia, serif"}],"icons":[{"id":"op-warm-bowl","name":"Warm Bowl","category":"food","by":"Opus","rationale":"Three slow wisps rising: food is ready, unhurried.","svg":"<svg viewBox=\"0 0 24 24\" width=\"26\" height=\"26\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 11.5h16a8 6 0 0 1-16 0z\"/><path d=\"M9.5 20.5h5\"/><path d=\"M8.5 3.5c-.9 1.1.9 2.3 0 3.6M12 2.8c-.9 1.1.9 2.3 0 3.6M15.5 3.5c-.9 1.1.9 2.3 0 3.6\"/></svg>"},{"id":"op-sprout-plate","name":"Sprout Plate","category":"food","by":"Opus","rationale":"A seedling on a plate: nourishment as growth.","svg":"<svg viewBox=\"0 0 24 24\" width=\"26\" height=\"26\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3.5 15h17a8.5 4 0 0 1-17 0z\"/><path d=\"M12 15V9.5\"/><path d=\"M12 10.5c0-3 1.9-4.6 5-4.6 0 3-1.9 4.6-5 4.6z\"/><path d=\"M12 12.5c0-2.4-1.5-3.7-4-3.7 0 2.4 1.5 3.7 4 3.7z\"/></svg>"},{"id":"op-spoon-moon","name":"Spoon Moon","category":"food","by":"Opus","rationale":"Spoon beneath a crescent: gentle evening meal cue.","svg":"<svg viewBox=\"0 0 24 24\" width=\"26\" height=\"26\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><ellipse cx=\"8.6\" cy=\"8.6\" rx=\"3.4\" ry=\"4.8\" transform=\"rotate(-45 8.6 8.6)\"/><path d=\"M11.2 11.2 19.5 19.5\"/><path d=\"M18 3a3 3 0 0 0 0 6 4 4 0 0 1 0-6z\"/></svg>"},{"id":"bento-spark","name":"Dish Spark","category":"food","by":"Neon","rationale":"Minimal dish arc crowned by a fresh four-point spark","svg":"<svg viewBox=\"0 0 24 24\" width=\"26\" height=\"26\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 13.5h16a8 8 0 0 1-16 0Z\"/><path d=\"M8.5 20.5h7\"/><path d=\"M12 3.2l.85 2.45L15.3 6.5l-2.45.85L12 9.8l-.85-2.45L8.7 6.5l2.45-.85L12 3.2Z\" fill=\"currentColor\" stroke=\"none\"/></svg>"},{"id":"warm-cup","name":"Warm Sip","category":"food","by":"Neon","rationale":"Cozy minimal cup with a gentle rising steam wisp","svg":"<svg viewBox=\"0 0 24 24\" width=\"26\" height=\"26\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 10.5h10.5v4.5a5 5 0 0 1-5 5h-.5a5 5 0 0 1-5-5v-4.5Z\"/><path d=\"M15.5 11.8h1.8a2.3 2.3 0 0 1 0 4.6h-1.8\"/><path d=\"M8.5 7.2c0-1.2 1.2-1.6 1.2-2.8\"/><path d=\"M12.3 7.2c0-1.2 1.2-1.6 1.2-2.8\"/></svg>"},{"id":"op-soft-ripple","name":"Soft Ripple","category":"calm","by":"Opus","rationale":"One drop, widening rings: a nudge that fades.","svg":"<svg viewBox=\"0 0 24 24\" width=\"26\" height=\"26\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"1.7\"/><path d=\"M8.2 8.2a5.4 5.4 0 0 0 0 7.6M15.8 15.8a5.4 5.4 0 0 0 0-7.6\"/><path d=\"M5.3 5.3a9.5 9.5 0 0 0 0 13.4M18.7 18.7a9.5 9.5 0 0 0 0-13.4\"/></svg>"},{"id":"op-quiet-bloom","name":"Quiet Bloom","category":"calm","by":"Opus","rationale":"Four petals opening: a reminder that unfolds softly.","svg":"<svg viewBox=\"0 0 24 24\" width=\"26\" height=\"26\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"1.9\"/><path d=\"M12 9.6c-2.4-1.5-2.4-4.8 0-6.3 2.4 1.5 2.4 4.8 0 6.3zM12 14.4c-2.4 1.5-2.4 4.8 0 6.3 2.4-1.5 2.4-4.8 0-6.3zM9.6 12c-1.5-2.4-4.8-2.4-6.3 0 1.5 2.4 4.8 2.4 6.3 0zM14.4 12c1.5-2.4 4.8-2.4 6.3 0-1.5 2.4-4.8 2.4-6.3 0z\"/></svg>"},{"id":"op-horizon-pulse","name":"Horizon Pulse","category":"calm","by":"Opus","rationale":"Sunrise over a heartbeat: the body’s quiet rhythm.","svg":"<svg viewBox=\"0 0 24 24\" width=\"26\" height=\"26\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M7.5 12a4.5 4.5 0 0 1 9 0\"/><path d=\"M3 16h5.3l1.4-2.4 2.2 4.8 1.6-2.4H21\"/><path d=\"M12 3.8v1.6M5.9 6.3l1.1 1.1M18.1 6.3 17 7.4\"/></svg>"},{"id":"orbit-pulse","name":"Window Orbit","category":"calm","by":"Neon","rationale":"Open rhythmic arc around a calm center anchor dot","svg":"<svg viewBox=\"0 0 24 24\" width=\"26\" height=\"26\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M18.4 6.6A8.5 8.5 0 1 0 20.3 13.5\"/><circle cx=\"12\" cy=\"12\" r=\"3.1\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"19.5\" cy=\"8.2\" r=\"1.5\" fill=\"currentColor\" stroke=\"none\"/></svg>"},{"id":"sun-window","name":"Sun Window","category":"calm","by":"Neon","rationale":"Soft sun rising inside a calm flexible time horizon","svg":"<svg viewBox=\"0 0 24 24\" width=\"26\" height=\"26\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3.5 16.5h17\"/><path d=\"M7 16.5a5 5 0 0 1 10 0\"/><path d=\"M12 5.2v2.2\"/><path d=\"M6.4 8.2l1.6 1.6\"/><path d=\"M17.6 8.2L16 9.8\"/><path d=\"M8 20h8\"/></svg>"},{"id":"op-voice-pebble","name":"Voice Pebble","category":"capture","by":"Opus","rationale":"A smooth stone holding a whisper: speak it.","svg":"<svg viewBox=\"0 0 24 24\" width=\"26\" height=\"26\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"7\"/><path d=\"M8 10.8v2.4M10.7 9v6M13.3 10.2v3.6M16 11.2v1.6\"/></svg>"},{"id":"op-spark-bubble","name":"Spark Bubble","category":"capture","by":"Opus","rationale":"A thought bubble with a spark: capture instantly.","svg":"<svg viewBox=\"0 0 24 24\" width=\"26\" height=\"26\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 4.5c4.4 0 8 2.9 8 6.6s-3.6 6.6-8 6.6c-.9 0-1.8-.1-2.6-.3L5 19.5l1.2-3.6C4.8 14.7 4 13 4 11.1 4 7.4 7.6 4.5 12 4.5z\"/><path d=\"M12 8.2l.9 2 2 .9-2 .9-.9 2-.9-2-2-.9 2-.9z\"/></svg>"},{"id":"voice-bars","name":"Voice Wave","category":"capture","by":"Neon","rationale":"Five calm audio bars ready for future voice capture","svg":"<svg viewBox=\"0 0 24 24\" width=\"26\" height=\"26\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.1\" stroke-linecap=\"round\"><path d=\"M4.5 10.5v3\"/><path d=\"M8.25 7.5v9\"/><path d=\"M12 4.5v15\"/><path d=\"M15.75 7.5v9\"/><path d=\"M19.5 10.5v3\"/></svg>"},{"id":"note-spark","name":"Whisper Note","category":"capture","by":"Neon","rationale":"Rounded capture bubble with an AI-ready inner star","svg":"<svg viewBox=\"0 0 24 24\" width=\"26\" height=\"26\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5.5 17.5L4 20.5l3.8-.9A8 8 0 1 0 5.5 17.5Z\"/><path d=\"M12 8.2l.75 2.15 2.15.75-2.15.75L12 14l-.75-2.15-2.15-.75 2.15-.75L12 8.2Z\" fill=\"currentColor\" stroke=\"none\"/></svg>"},{"id":"check-ring","name":"Nudge Check","category":"capture","by":"Neon","rationale":"Open circular gesture wrapping a quick one-tap check","svg":"<svg viewBox=\"0 0 24 24\" width=\"26\" height=\"26\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M20.2 11.2A8.2 8.2 0 1 1 16.5 4.9\"/><path d=\"M9 12.2l2.3 2.3 6.2-6.6\"/></svg>"}],"opus":{"designer":"Claude Opus 5.5","philosophy":"A breathing, almost-empty canvas where a single orbiting dot quietly marks your place, so every design language reveals itself through the bar, the center circle, and nothing else."},"neon":{"designer":"Gemini 4 Neon","philosophy":"Spatial calm with an atmospheric blank canvas, sculpted bottom-bar geometries across all 5 languages, and a buoyant center input orb."}};
+const TAB_LABELS = { home: "Home", meals: "Meals", insights: "Insights", settings: "Settings" };
+
+const S = {
+  lang: "cradle",
+  scheme: "sage",
+  mode: "dark",
+  font: "jakarta",
+  icon: CFG.icons[0].id,
+  icCat: "all",
+  view: "both",
+  tab: "home"
+};
+
+const elOpus = document.getElementById("phone-opus");
+const elNeon = document.getElementById("phone-neon");
+const elStudio = document.getElementById("icon-studio");
+
+function applyTheme() {
+  const sc = CFG.schemes.find(x => x.id === S.scheme);
+  const pal = sc[S.mode];
+  const ft = CFG.fonts.find(x => x.id === S.font);
+  const lg = CFG.langs.find(x => x.id === S.lang);
+  const ic = CFG.icons.find(x => x.id === S.icon);
+
+  document.getElementById("lang-desc").textContent = "— " + lg.desc;
+
+  [elOpus, elNeon].forEach(el => {
+    el.setAttribute("data-lang", S.lang);
+    el.style.setProperty("--bg", pal.bg);
+    el.style.setProperty("--surface", pal.surface);
+    el.style.setProperty("--surface-2", pal.surface2);
+    el.style.setProperty("--fg", pal.fg);
+    el.style.setProperty("--muted", pal.muted);
+    el.style.setProperty("--accent", pal.accent);
+    el.style.setProperty("--accent-fg", pal.accentFg);
+    el.style.setProperty("--accent-soft", pal.accentSoft);
+    el.style.setProperty("--border", pal.border);
+    el.style.setProperty("--shadow", pal.shadow);
+    el.style.setProperty("--fab-shadow", pal.fabShadow);
+    el.style.setProperty("--font-body", ft.body);
+    el.style.setProperty("--font-display", ft.display);
+    el.querySelectorAll(".center-icon-slot").forEach(slot => { slot.innerHTML = ic.svg; });
+  });
+
+  elStudio.style.setProperty("--preview-accent", pal.accent);
+  elStudio.style.setProperty("--preview-accent-fg", pal.accentFg);
+
+  // Update recipe bar
+  document.getElementById("recipe-chips").innerHTML = [
+    lg.name,
+    sc.name + " (" + S.mode + ")",
+    ft.name,
+    "Icon: " + ic.name + " (" + ic.by + ")"
+  ].map(t => '<span class="rchip">' + t + '</span>').join("");
+
+  document.getElementById("ic-detail").innerHTML =
+    '<span><strong style="color:var(--foreground)">' + ic.name + '</strong> · ' + ic.rationale + '</span>' +
+    '<span>Crafted by <strong style="color:var(--foreground)">' + ic.by + '</strong> · Category: ' + ic.category + '</span>';
+}
+
+function applyTab(tab) {
+  S.tab = tab;
+  const lbl = TAB_LABELS[tab] || tab;
+  [elOpus, elNeon].forEach(el => {
+    el.querySelectorAll("[data-tab]").forEach(btn => {
+      btn.classList.toggle("is-active", btn.dataset.tab === tab);
+    });
+    const opLbl = el.querySelector(".op-canvas-label");
+    if (opLbl) opLbl.textContent = lbl;
+    const neLbl = el.querySelector(".ne-canvas-label");
+    if (neLbl) neLbl.textContent = lbl;
+  });
+}
+
+function applyView() {
+  const stage = document.getElementById("stage");
+  const co = document.getElementById("col-opus");
+  const cn = document.getElementById("col-neon");
+  stage.classList.toggle("single", S.view !== "both");
+  co.classList.toggle("hide", S.view === "neon");
+  cn.classList.toggle("hide", S.view === "opus");
+}
+
+function renderPickers() {
+  const lp = document.getElementById("lang-pills");
+  lp.innerHTML = CFG.langs.map(l =>
+    '<button class="pbtn ' + (S.lang === l.id ? 'on' : '') + '" data-id="' + l.id + '">' + l.name + '</button>'
+  ).join("");
+  lp.querySelectorAll(".pbtn").forEach(b => b.onclick = () => {
+    S.lang = b.dataset.id; renderPickers(); applyTheme();
+  });
+
+  const sp = document.getElementById("scheme-pills");
+  sp.innerHTML = CFG.schemes.map(c =>
+    '<button class="pbtn ' + (S.scheme === c.id ? 'on' : '') + '" data-id="' + c.id + '">' +
+    '<span class="sw-pair"><i style="background:' + c.swatch[0] + '"></i><i style="background:' + c.swatch[1] + '"></i></span>' +
+    c.name + '</button>'
+  ).join("");
+  sp.querySelectorAll(".pbtn").forEach(b => b.onclick = () => {
+    S.scheme = b.dataset.id; renderPickers(); applyTheme();
+  });
+
+  const fp = document.getElementById("font-pills");
+  fp.innerHTML = CFG.fonts.map(f =>
+    '<button class="pbtn ' + (S.font === f.id ? 'on' : '') + '" data-id="' + f.id + '" style="font-family:' + f.display + '">' + f.name + '</button>'
+  ).join("");
+  fp.querySelectorAll(".pbtn").forEach(b => b.onclick = () => {
+    S.font = b.dataset.id; renderPickers(); applyTheme();
+  });
+}
+
+function renderIcons() {
+  const grid = document.getElementById("ic-grid");
+  grid.innerHTML = CFG.icons.map(ic => {
+    const dim = S.icCat !== "all" && ic.category !== S.icCat;
+    const on = S.icon === ic.id;
+    return '<button type="button" class="ic-card ' + (on ? 'on' : '') + (dim ? ' dim' : '') + '" data-id="' + ic.id + '" title="' + ic.rationale + '">' +
+      '<span class="ic-orb">' + ic.svg + '</span>' +
+      '<span class="ic-nm">' + ic.name + '</span>' +
+      '<span class="ic-by"><span class="ic-cat cat-' + ic.category + '"></span>' + ic.by + '</span>' +
+      '</button>';
+  }).join("");
+  grid.querySelectorAll(".ic-card").forEach(card => card.onclick = () => {
+    S.icon = card.dataset.id; renderIcons(); applyTheme();
+  });
+}
+
+// Wire phone interactions (tabs + center FAB sheet toggles)
+[elOpus, elNeon].forEach(phone => {
+  phone.querySelectorAll("[data-tab]").forEach(btn => {
+    btn.addEventListener("click", () => applyTab(btn.dataset.tab));
+  });
+});
+
+elOpus.querySelector(".op-fab")?.addEventListener("click", () => {
+  elOpus.querySelector(".op-sheet")?.classList.toggle("is-open");
+});
+elOpus.querySelector(".op-sheet-close")?.addEventListener("click", () => {
+  elOpus.querySelector(".op-sheet")?.classList.remove("is-open");
+});
+
+elNeon.querySelector(".ne-fab")?.addEventListener("click", () => {
+  elNeon.querySelector(".ne-sheet")?.classList.toggle("is-open");
+});
+elNeon.querySelector(".ne-sheet-close")?.addEventListener("click", () => {
+  elNeon.querySelector(".ne-sheet")?.classList.remove("is-open");
+});
+elNeon.querySelectorAll(".ne-sbtn").forEach(btn => {
+  btn.addEventListener("click", () => elNeon.querySelector(".ne-sheet")?.classList.remove("is-open"));
+});
+
+// Wire segmented controls
+document.querySelectorAll("#mode-seg .sb").forEach(b => b.onclick = () => {
+  document.querySelectorAll("#mode-seg .sb").forEach(x => x.classList.remove("on"));
+  b.classList.add("on"); S.mode = b.dataset.m; applyTheme();
+});
+document.querySelectorAll("#view-seg .sb").forEach(b => b.onclick = () => {
+  document.querySelectorAll("#view-seg .sb").forEach(x => x.classList.remove("on"));
+  b.classList.add("on"); S.view = b.dataset.v; applyView();
+});
+document.querySelectorAll("#ic-filter .sb").forEach(b => b.onclick = () => {
+  document.querySelectorAll("#ic-filter .sb").forEach(x => x.classList.remove("on"));
+  b.classList.add("on"); S.icCat = b.dataset.c; renderIcons();
+});
+
+renderPickers();
+renderIcons();
+applyView();
+applyTab("home");
+applyTheme();
+</script>
+</body>
+</html>
