@@ -1,0 +1,87 @@
+name: CI & Cloudflare Pages
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+  deployments: write
+  pull-requests: write
+
+concurrency:
+  group: cf-pages-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck and build PWA
+        run: npm run build
+
+      - name: Verify bundle and font budgets
+        run: |
+          node -e '
+            const fs = require("fs");
+            const path = require("path");
+            const zlib = require("zlib");
+            const dir = path.join("dist", "assets");
+            const files = fs.readdirSync(dir);
+            let jsCssGzip = 0, fontBytes = 0;
+            for (const f of files) {
+              const buf = fs.readFileSync(path.join(dir, f));
+              if (/\.(js|css)$/.test(f)) {
+                const gz = zlib.gzipSync(buf).length;
+                jsCssGzip += gz;
+                console.log(f, gz, "B gzip");
+              } else if (/\.woff2$/.test(f)) {
+                fontBytes += buf.length;
+                console.log(f, buf.length, "B raw");
+              }
+            }
+            const boot = path.join("dist", "boot.js");
+            if (fs.existsSync(boot)) {
+              const gz = zlib.gzipSync(fs.readFileSync(boot)).length;
+              jsCssGzip += gz;
+              console.log("boot.js", gz, "B gzip");
+            }
+            console.log("TOTAL JS+CSS gzip:", jsCssGzip, "B | Fonts:", fontBytes, "B");
+            if (jsCssGzip > 25600) { console.error("EXCEEDS 25 KB JS+CSS BUDGET"); process.exit(1); }
+            if (fontBytes > 71680) { console.error("EXCEEDS 70 KB FONT BUDGET"); process.exit(1); }
+          '
+
+      - name: Check Cloudflare credentials
+        id: cf_check
+        env:
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -n "$CF_TOKEN" ] && [ -n "$CF_ACCOUNT" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Deploy to Cloudflare Pages
+        if: steps.cf_check.outputs.ready == 'true'
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy dist --project-name=tide --branch=${{ github.head_ref || github.ref_name }}
+          gitHubToken: ${{ secrets.GITHUB_TOKEN }}
