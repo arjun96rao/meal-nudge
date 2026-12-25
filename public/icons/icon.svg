@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <g transform="translate(256 256) scale(1.24) translate(-256 -256)">
+    <g id="art" stroke-linejoin="round">
+      <polygon points="256,84 405,170 405,342 256,428 107,342 107,170" fill="#202A3E" stroke="#202A3E" stroke-width="24"/>
+      <polygon points="256,116 377.2,186 377.2,326 256,396 134.8,326 134.8,186" fill="#36435D" stroke="#36435D" stroke-width="14"/>
+      <polygon points="256,136 359.9,196 359.9,316 256,376 152.1,316 152.1,196" fill="none" stroke="#202A3E" stroke-width="5"/>
+      <path d="M256 256V411M256 256L121.8 178.5M256 256L390.2 178.5" fill="none" stroke="#202A3E" stroke-width="14"/>
+      <polygon points="256,186 316.6,221 316.6,291 256,326 195.4,291 195.4,221" fill="#202A3E" stroke="#202A3E" stroke-width="14"/>
+      <polygon points="256,202 302.8,229 302.8,283 256,310 209.2,283 209.2,229" fill="#FB803C" stroke="#FB803C" stroke-width="10"/>
+    </g>
+  </g>
+</svg>

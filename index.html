@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0B1222" />
+    <meta name="color-scheme" content="dark light" />
+    <title>Tide</title>
+    <link rel="icon" href="/icons/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-180.png" />
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="/src/assets/fonts/unbounded-latin-wght.woff2" />
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="/src/assets/fonts/lexend-latin-wght.woff2" />
+    <script src="/boot.js"></script>
+  </head>
+  <body>
+    <div class="app" id="app">
+      <header class="page-head">
+        <h1 class="page-title" id="page-title">Home</h1>
+        <button type="button" class="menu-btn" id="menu-btn" aria-label="Menu" aria-haspopup="true" aria-expanded="false" aria-controls="menu-panel"></button>
+      </header>
+      <main class="page-body" id="page-body" tabindex="-1"></main>
+      <div id="menu-root"></div>
+      <p class="whisper" id="whisper" role="status" aria-live="polite"></p>
+      <div id="hub-root"></div>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

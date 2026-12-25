@@ -1,0 +1,456 @@
+#hub-root {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 10;
+  --dock-dx: calc(39 * var(--u));
+  --dock-dy: calc(127 * var(--u));
+}
+
+#hub-root .hub-shell {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 10;
+}
+
+#hub-root .hub-rotator {
+  position: absolute;
+  right: calc(env(safe-area-inset-right, 0px) + 1.82 * var(--u));
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 94 * var(--u));
+  width: calc(160 * var(--u));
+  height: calc(160 * var(--u));
+  pointer-events: auto;
+  touch-action: none;
+  will-change: transform;
+  transform-origin: 50% 50%;
+  transform: translate(0px, 0px) rotate(var(--spin-deg, 0deg)) scale(calc(1 - .12 * var(--spin-progress, 0)));
+  transition: transform 320ms cubic-bezier(.2, .9, .25, 1.1), opacity 140ms linear, visibility 0s;
+}
+
+#hub-root .hub-shell.is-spinning .hub-rotator,
+#hub-root .hub-shell.is-spinning .hub-emblem {
+  transition: none;
+}
+
+html[data-open="false"] #hub-root .hub-rotator {
+  transform: translate(var(--dock-dx), var(--dock-dy)) rotate(calc(var(--spin-sign, 1) * 120deg)) scale(.34);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: transform 360ms cubic-bezier(.3, 0, .1, 1), opacity 140ms linear 200ms, visibility 0s linear 360ms;
+}
+
+#hub-root .hub-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+#hub-root .hub-housing {
+  fill: var(--housing);
+  filter: drop-shadow(0 0 7px var(--emboss-lo));
+}
+
+#hub-root .pad-layer {
+  filter: drop-shadow(0 0 2.5px var(--emboss-seam));
+}
+
+#hub-root .pad {
+  pointer-events: none;
+  transform-box: view-box;
+  transform-origin: var(--ox) var(--oy);
+  transition: transform 100ms cubic-bezier(.2, 0, 0, 1);
+}
+
+#hub-root .pad[data-tab="home"] {
+  --ox: 0px;
+  --oy: -46.17px;
+}
+
+#hub-root .pad[data-tab="meals"] {
+  --ox: 39.98px;
+  --oy: 23.09px;
+}
+
+#hub-root .pad[data-tab="insights"] {
+  --ox: -39.98px;
+  --oy: 23.09px;
+}
+
+#hub-root .pad.is-pressed {
+  transform: scale(.965);
+}
+
+#hub-root .pad-face {
+  pointer-events: fill;
+}
+
+#hub-root .pad[data-tab="home"] .pad-face {
+  fill: var(--pad-1);
+}
+
+#hub-root .pad[data-tab="meals"] .pad-face {
+  fill: var(--pad-2);
+}
+
+#hub-root .pad[data-tab="insights"] .pad-face {
+  fill: var(--pad-3);
+}
+
+#hub-root .pad-accent {
+  fill: var(--accent);
+  opacity: 0;
+  transition: opacity 160ms linear;
+  pointer-events: none;
+}
+
+#hub-root .pad.is-active .pad-accent {
+  opacity: 1;
+}
+
+html[data-mode="light"] #hub-root .pad.is-active .pad-groove {
+  stroke: var(--emboss-seam);
+}
+
+#hub-root .pad-groove {
+  fill: none;
+  stroke: var(--housing);
+  stroke-width: 1.25px;
+  stroke-linejoin: miter;
+  pointer-events: none;
+}
+
+#hub-root .pad-focus {
+  fill: none;
+  stroke: var(--fg);
+  stroke-width: 2px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+#hub-root .pad:focus-visible {
+  outline: none;
+}
+
+#hub-root .pad:focus-visible .pad-focus {
+  opacity: 1;
+}
+
+#hub-root .center-face {
+  fill: var(--center);
+}
+
+#hub-root .center-listen {
+  fill: var(--accent);
+  opacity: 0;
+  transition: opacity 220ms linear;
+}
+
+html[data-listening="true"] #hub-root .center-listen {
+  opacity: 1;
+}
+
+#hub-root .center-inlay {
+  fill: none;
+  stroke: var(--center-fg);
+  stroke-width: 1.25px;
+  opacity: .28;
+  pointer-events: none;
+}
+
+html[data-listening="true"] #hub-root .center-inlay {
+  stroke: var(--accent-fg);
+}
+
+#hub-root .hub-rim,
+#hub-root .pad-rim,
+#hub-root .center-rim,
+#hub-root .emblem-rim {
+  fill: none;
+  stroke: var(--emboss-hi);
+  stroke-width: 2px;
+  pointer-events: none;
+}
+
+#hub-root .center-rim {
+  stroke: var(--emboss-hi-center);
+}
+
+html[data-listening="true"] #hub-root .center-rim {
+  stroke: var(--emboss-hi-accent);
+}
+
+#hub-root .pad.is-active .pad-rim {
+  stroke: var(--emboss-hi-accent);
+}
+
+#hub-root .hub-arm {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 80ms linear;
+}
+
+#hub-root .hub-shell.is-armed .hub-arm {
+  opacity: 1;
+}
+
+#hub-root .hub-icons {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+#hub-root .nav-icon-slot {
+  position: absolute;
+  width: calc(20 * var(--u));
+  height: calc(20 * var(--u));
+  color: var(--pad-fg);
+  left: calc((80 + var(--ax)) * var(--u));
+  top: calc((80 + var(--ay)) * var(--u));
+}
+
+#hub-root .nav-icon-slot[data-icon="home"] {
+  --ax: 0;
+  --ay: -46.17;
+}
+
+#hub-root .nav-icon-slot[data-icon="meals"] {
+  --ax: 39.98;
+  --ay: 23.09;
+}
+
+#hub-root .nav-icon-slot[data-icon="insights"] {
+  --ax: -39.98;
+  --ay: 23.09;
+}
+
+html[data-tab="home"] #hub-root .nav-icon-slot[data-icon="home"],
+html[data-tab="meals"] #hub-root .nav-icon-slot[data-icon="meals"],
+html[data-tab="insights"] #hub-root .nav-icon-slot[data-icon="insights"] {
+  color: var(--accent-fg);
+}
+
+#hub-root .nav-icon-slot,
+#hub-root .center-icon-slot {
+  transform: translate(-50%, -50%) rotate(calc(-1 * var(--spin-deg, 0deg)));
+}
+
+#hub-root .nav-icon-slot svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+#hub-root .center-btn {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(48 * var(--u));
+  height: calc(48 * var(--u));
+  margin: calc(-24 * var(--u)) 0 0 calc(-24 * var(--u));
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--center-fg);
+  touch-action: none;
+}
+
+html[data-listening="true"] #hub-root .center-btn {
+  color: var(--accent-fg);
+}
+
+#hub-root .center-icon-slot {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(26 * var(--u));
+  height: calc(26 * var(--u));
+  display: block;
+}
+
+#hub-root .hub-emblem {
+  position: absolute;
+  right: calc(env(safe-area-inset-right, 0px) + 14 * var(--u));
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 18 * var(--u));
+  width: calc(58 * var(--u));
+  height: calc(58 * var(--u));
+  padding: 0;
+  border: 0;
+  background: transparent;
+  touch-action: none;
+  transform: rotate(calc(var(--spin-sign, 1) * -60deg)) scale(.6);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: transform 280ms cubic-bezier(.2, 0, 0, 1), opacity 160ms linear, visibility 0s linear 280ms;
+}
+
+html[data-open="false"] #hub-root .hub-emblem {
+  transform: rotate(var(--spin-deg, 0deg)) scale(1);
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition: transform 300ms cubic-bezier(.2, .9, .25, 1.2) 160ms, opacity 160ms linear 160ms, visibility 0s;
+}
+
+#hub-root .hub-emblem svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+#hub-root .emblem-body {
+  fill: var(--housing);
+  filter: drop-shadow(0 0 7px var(--emboss-lo));
+}
+
+#hub-root .emblem-face {
+  fill: var(--pad-1);
+}
+
+#hub-root .emblem-seams {
+  fill: none;
+  stroke: var(--housing);
+  stroke-width: 1.5px;
+}
+
+#hub-root .emblem-ring {
+  fill: none;
+  stroke: var(--hairline);
+  stroke-width: 1px;
+  stroke-linejoin: round;
+}
+
+#hub-root .emblem-core {
+  fill: var(--accent);
+}
+
+#hub-root .center-btn:focus-visible,
+#hub-root .hub-emblem:focus-visible {
+  outline: 2px solid var(--fg);
+  outline-offset: 2px;
+}
+
+#hub-root .center-halo {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.5px;
+  opacity: 0;
+  pointer-events: none;
+  transform-box: view-box;
+  transform-origin: 0px 0px;
+}
+
+html[data-listening="true"] #hub-root .center-halo {
+  animation: hub-halo 2000ms cubic-bezier(.2, .6, .3, 1) infinite;
+}
+
+@keyframes hub-halo {
+  from {
+    transform: scale(1);
+    opacity: .6;
+  }
+  to {
+    transform: scale(1.36);
+    opacity: 0;
+  }
+}
+
+@keyframes hub-halo-strong {
+  from {
+    transform: scale(1);
+    opacity: .8;
+  }
+  to {
+    transform: scale(1.36);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html[data-scheme="pollen-void"][data-mode="dark"][data-listening="true"] #hub-root .center-halo {
+    animation-name: hub-halo-strong;
+  }
+}
+
+#whisper {
+  position: absolute;
+  right: calc(env(safe-area-inset-right, 0px) + 20px);
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 264 * var(--u));
+  max-width: min(300px, 100vw - 40px);
+  margin: 0;
+  text-align: right;
+  pointer-events: none;
+  z-index: 11;
+  font: 500 15px/20px var(--font-body);
+  color: var(--fg);
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 200ms linear, transform 200ms linear;
+}
+
+#whisper.is-on {
+  opacity: 1;
+  transform: translateY(0);
+  transition-duration: 160ms;
+}
+
+#whisper.is-idle {
+  color: var(--muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #hub-root *,
+  #hub-root *::before,
+  #hub-root *::after,
+  #whisper {
+    animation: none;
+  }
+
+  #hub-root .hub-rotator,
+  html[data-open="true"] #hub-root .hub-rotator,
+  #hub-root .hub-emblem,
+  html[data-open="false"] #hub-root .hub-emblem {
+    transform: none;
+    transition: opacity 120ms linear, visibility 0s;
+  }
+
+  html[data-open="false"] #hub-root .hub-rotator,
+  html[data-open="true"] #hub-root .hub-emblem {
+    transform: none;
+    transition: opacity 120ms linear, visibility 0s linear 120ms;
+  }
+
+  #hub-root .pad {
+    transition: transform 1ms linear;
+  }
+
+  #hub-root .pad-accent,
+  #hub-root .center-listen,
+  #hub-root .hub-arm {
+    transition: opacity 120ms linear;
+  }
+
+  #hub-root .nav-icon-slot,
+  #hub-root .center-icon-slot {
+    transition: transform 1ms linear;
+  }
+
+  #whisper,
+  #whisper.is-on {
+    transition: opacity 120ms linear, transform 1ms linear;
+  }
+
+  html[data-listening="true"] #hub-root .center-halo {
+    animation: none;
+    transform: scale(1.16);
+    opacity: .5;
+  }
+}
